@@ -49,18 +49,4 @@ class UserInvited extends Notification
             ->line("You have been invited by {$this->sender->name} to join the {$appName} application!")
             ->action('Click here to register your account', $url);
     }
-
-    /**
-     * Get the array representation of the notification.
-     *
-     * @return array<string, mixed>
-     */
-    public function toArray(object $notifiable): array
-    {
-        return [
-            //
-        ];
-    }
-
-
 }
