@@ -36,12 +36,12 @@ class AdminUserCreate extends Command
         $email = $this->argument('email');
 
         if (! $this->confirm('Create admin user?')) {
-            return -1;
+            return self::FAILURE;
         }
 
         if (User::where('email', $email)->exists()) {
             $this->error('User already exists.');
-            return -1;
+            return self::FAILURE;
         }
 
         // Create user
@@ -56,5 +56,7 @@ class AdminUserCreate extends Command
         
         $this->info('Admin user created successfully!');
         $this->info("Email: {$user->email}");
+
+        return self::SUCCESS;
     }
 }
