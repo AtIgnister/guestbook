@@ -1,7 +1,5 @@
 <?php
 
-use App\Helpers\IpHelper;
-use App\Models\GuestbookEntryIp;
 use App\Models\IpBan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Validator;
@@ -37,6 +35,34 @@ test('guest can submit an entry to a guestbook', function () {
         $guestbook->user,
         GuestbookEntryNotification::class
     );
+});
+
+test('guest can view guestbook entry', function() {
+    $guestbook = standaloneGuestbook();
+    $entry = $guestbook->entries()->create([
+        'name' => 'Test User',
+        'comment' => 'example comment',
+        'website' => 'https://example.com',
+        'approved' => !$guestbook->requires_approval,
+    ]);
+
+    $this->get(route("entries.show", $entry))
+        ->assertOk()
+        ->assertSeeText("example comment")
+        ->assertSeeText("Test User")
+        ->assertSeeText("https://example.com");
+});
+
+test("guest can view entry creation form", function() {
+    $guestbook = standaloneGuestbook();
+
+    $storeUrl = route("entries.store", $guestbook);
+
+    $this->get(route("entries.create", $guestbook))
+        ->assertOk()
+        ->assertSee('<form', escape: false)
+        ->assertSee('method="POST"', escape: false)
+        ->assertSee('action="'.$storeUrl.'"', escape: false);
 });
 
 test('audio captcha accepts correct answer', function () {
