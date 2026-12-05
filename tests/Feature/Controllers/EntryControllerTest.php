@@ -1,0 +1,203 @@
+<?php
+
+use App\Helpers\IpHelper;
+use App\Models\GuestbookEntryIp;
+use App\Models\IpBan;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Notification;
+use App\Notifications\GuestbookEntryNotification;
+use App\Services\AudioCaptcha;
+
+test('guest can submit an entry to a guestbook', function () {
+    Validator::extend('captcha', fn () => true);
+
+    Notification::fake();
+
+    $guestbook = standaloneGuestbook();
+
+    $this->post(route('entries.store', $guestbook), [
+        'name' => 'Test Author',
+        'comment' => 'This is a test comment.',
+        'website' => 'https://example.com',
+        'captcha' => '12345',
+        'captcha_type' => 'image',
+    ])
+        ->assertRedirect(route('entries.index', $guestbook))
+        ->assertSessionHas('success', 'Entry created successfully');
+
+    $this->assertDatabaseHas('guestbook_entries', [
+        'guestbook_id' => $guestbook->id,
+        'name' => 'Test Author',
+        'comment' => 'This is a test comment.',
+        'approved' => ! $guestbook->requires_approval,
+    ]);
+
+    Notification::assertSentTo(
+        $guestbook->user,
+        GuestbookEntryNotification::class
+    );
+});
+
+test('audio captcha accepts correct answer', function () {
+    $token = 'test-token';
+    $answer = 'ABC123';
+
+    Cache::put(
+        "audio_captcha:{$token}",
+        hash('sha256', $answer),
+        now()->addMinutes(5)
+    );
+
+    expect(AudioCaptcha::validate($token, $answer))->toBeTrue();
+});
+
+test('audio captcha rejects incorrect answer', function () {
+    $token = 'test-token';
+
+    Cache::put(
+        "audio_captcha:{$token}",
+        hash('sha256', 'ABC123'),
+        now()->addMinutes(5)
+    );
+
+    expect(AudioCaptcha::validate($token, 'WRONG1'))->toBeFalse();
+});
+
+test('audio captcha token can only be used once', function () {
+    $token = 'test-token';
+
+    Cache::put(
+        "audio_captcha:{$token}",
+        hash('sha256', 'ABC123'),
+        now()->addMinutes(5)
+    );
+
+    expect(AudioCaptcha::validate($token, 'ABC123'))->toBeTrue();
+
+    expect(AudioCaptcha::validate($token, 'ABC123'))->toBeFalse();
+});
+
+test('audio captcha rejects nonexistent token', function () {
+    expect(AudioCaptcha::validate('nonexistent-token', 'ABC123'))
+        ->toBeFalse();
+});
+
+test('audio captcha rejects expired token', function () {
+    $token = 'test-token';
+
+    Cache::put(
+        "audio_captcha:{$token}",
+        hash('sha256', 'ABC123'),
+        now()->subMinute()
+    );
+
+    expect(AudioCaptcha::validate($token, 'ABC123'))->toBeFalse();
+});
+
+test('guest can submit entry with valid audio captcha', function () {
+    $guestbook = standaloneGuestbook();
+
+    $token = 'test-token';
+    $answer = 'ABC123';
+
+    Cache::put(
+        "audio_captcha:{$token}",
+        hash('sha256', $answer),
+        now()->addMinutes(5)
+    );
+
+    $this->post(route('entries.store', $guestbook), [
+        'name' => 'Test Author',
+        'comment' => 'Test comment',
+        'captcha' => $answer,
+        'captcha_type' => 'audio',
+        'captcha_key' => $token,
+    ])
+        ->assertRedirect(route('entries.index', $guestbook))
+        ->assertSessionHas('success', 'Entry created successfully');
+
+    $this->assertDatabaseHas('guestbook_entries', [
+        'guestbook_id' => $guestbook->id,
+        'name' => 'Test Author',
+        'comment' => 'Test comment',
+    ]);
+});
+
+test('entry with missing audio captcha key gets rejected', function() {
+    $guestbook = standaloneGuestbook();
+
+    $answer = 'ABC123';
+    $this->post(route('entries.store', $guestbook), [
+        'name' => 'Test Author',
+        'comment' => 'Test comment',
+        'captcha' => $answer,
+        'captcha_type' => 'audio',
+        'captcha_key' => "",
+    ])
+    ->assertRedirect("/");
+
+    $this->assertDatabaseMissing('guestbook_entries', [
+        'guestbook_id' => $guestbook->id,
+        'name' => 'Test Author',
+        'comment' => 'Test comment',
+    ]);
+});
+
+test('entry with unknown captcha type gets rejected', function() {
+    $guestbook = standaloneGuestbook();
+
+    $this->post(route('entries.store', $guestbook), [
+        'name' => 'Test Author',
+        'comment' => 'Test comment',
+        'captcha' => 'example',
+        'captcha_type' => 'invalid',
+        'captcha_key' => "test",
+    ])->assertRedirect("/");
+
+    $this->assertDatabaseMissing('guestbook_entries', [
+        'guestbook_id' => $guestbook->id,
+        'name' => 'Test Author',
+        'comment' => 'Test comment',
+    ]);
+});
+
+test('banned user cannot submit entries', function () {
+    $guestbook = standaloneGuestbook();
+
+    $ip = '127.0.0.1';
+
+    $this->withServerVariables([
+        'REMOTE_ADDR' => $ip,
+    ]);
+
+    // Creating an entry automatically creates its IP record.
+    $existingEntry = $guestbook->entries()->create([
+        'name' => 'Previous Author',
+        'comment' => 'Previous comment',
+        'approved' => true,
+    ]);
+
+    $entryIp = $existingEntry->ip;
+
+    // Ban the IP.
+    IpBan::factory()->create([
+        'guestbook_entry_ip_id' => $entryIp->id,
+        'guestbook_id' => $guestbook->id,
+        'is_global' => false,
+    ]);
+
+    // Attempt another submission.
+    $this->post(route('entries.store', $guestbook), [
+        'name' => 'Test Author',
+        'comment' => 'Test comment',
+        'captcha' => 'ABC123',
+        'captcha_type' => 'audio',
+        'captcha_key' => 'unused-token',
+    ])->assertForbidden();
+
+    $this->assertDatabaseMissing('guestbook_entries', [
+        'guestbook_id' => $guestbook->id,
+        'name' => 'Test Author',
+    ]);
+});

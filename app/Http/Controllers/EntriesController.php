@@ -29,10 +29,6 @@ class EntriesController extends Controller
 
     public function store(Request $request, Guestbook $guestbook)
     {
-        if(IpHelper::isBanned($request, $guestbook)) {
-            abort(403);
-        }
-
         $validator = Validator::make($request->only([
             'name', 'comment', 'website', 'captcha', 'captcha_type', 'posted_at'
         ]), [
