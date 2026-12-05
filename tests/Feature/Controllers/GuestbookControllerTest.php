@@ -55,6 +55,43 @@ test('unauthenticated user cannot delete guestbooks', function () {
     ]);
 });
 
+test('unauthenticated user cannot edit guestbooks', function() {
+    $guestbook = standaloneGuestbook();
+    $originalName = $guestbook->name;
+
+    $this->patch(route("guestbooks.update", $guestbook), ["name" => "Malicious Update"])->assertRedirect();
+    
+    $this->assertDatabaseHas('guestbooks', [
+        'id' => $guestbook->id,
+        'name' => $originalName,
+    ]);
+
+    $this->assertDatabaseMissing('guestbooks', [
+        'id' => $guestbook->id,
+        'name' => 'Malicious Update',
+    ]);
+});
+
+test("user cannot edit guestbook that does not belong to them", function() {
+    $user = userWithRole("user");
+    $this->actingAs($user);
+
+    $guestbook = standaloneGuestbook();
+    $originalName = $guestbook->name;
+
+    $this->patch(route("guestbooks.update", $guestbook), ["name" => "Malicious Update"])->assertForbidden();
+    
+    $this->assertDatabaseHas('guestbooks', [
+        'id' => $guestbook->id,
+        'name' => $originalName,
+    ]);
+
+    $this->assertDatabaseMissing('guestbooks', [
+        'id' => $guestbook->id,
+        'name' => 'Malicious Update',
+    ]);
+});
+
 test('create form renders for authenticated user', function() {
     $user = userWithRole("user");
     $this->actingAs($user);
@@ -74,6 +111,31 @@ test('authenticated user can create new guestbook', function() {
     ])
     ->assertRedirect(route('guestbooks.index'))
     ->assertSessionHas('success', 'Guestbook created successfully');
+});
+
+test('user cant create guestbook if it would exceed their guestbook limit', function() {
+    // check if it fails if the limit is 0
+    $user = userWithRole("user");
+    $user->max_guestbooks = 1;
+    $this->actingAs($user);
+
+    $this->post(route('guestbooks.store'), [
+        "name" => "Testbook",
+        "style" => "* {}",
+        "description" => "Example Description",
+        "requires_approval" => false,
+        "author_name" => "Test Author"
+    ])
+    ->assertRedirect(route('guestbooks.index'))
+    ->assertSessionHas('success', 'Guestbook created successfully');
+
+    $this->post(route('guestbooks.store'), [
+        "name" => "Testbook",
+        "style" => "* {}",
+        "description" => "Example Description",
+        "requires_approval" => false,
+        "author_name" => "Test Author"
+    ])->assertForbidden();
 });
 
 test('show form is stubbed', function() {
