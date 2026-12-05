@@ -57,4 +57,4 @@ jobs:
         run: php artisan gen:audio
 
       - name: Run Tests
-        run: ./vendor/bin/pest
+        run: ./vendor/bin/pest --coverage-clover clover.xml
