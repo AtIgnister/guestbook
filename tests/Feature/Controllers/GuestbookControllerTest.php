@@ -60,6 +60,11 @@ test('edit form redirects to login for unauthenticated user', function() {
     $this->get(route("guestbooks.update", $guestbook))->assertRedirectToRoute("login");
 });
 
+test('delete form redirects to login for unauthenticated user', function() {
+    $guestbook = standaloneGuestbook();
+    $this->get(route("guestbooks.delete", $guestbook))->assertRedirectToRoute("login");
+});
+
 test('unauthenticated user cannot edit guestbooks', function() {
     $guestbook = standaloneGuestbook();
     $originalName = $guestbook->name;
@@ -151,6 +156,40 @@ test('create form renders for authenticated user', function() {
     $user = userWithRole("user");
     $this->actingAs($user);
     $this->get(route("guestbooks.create"))->assertOk();
+});
+
+test('delete form renders for authenticated user', function() {
+    $user = userWithRole("user");
+    $guestbook = createGuestbook($user);
+    $this->actingAs($user);
+
+    $this->get(route("guestbooks.delete", $guestbook))->assertOk();
+});
+
+test("user cannot view delete form of guestbooks they do not own", function() {
+    $user = userWithRole("user");
+    $guestbook = standaloneGuestbook();
+    $this->actingAs($user);
+
+    $this->get(route("guestbooks.delete", $guestbook))->assertForbidden();
+});
+
+test("user cannot delete guestbook they do not own", function() {
+    $user = userWithRole("user");
+    $guestbook = standaloneGuestbook();
+    $this->actingAs($user);
+
+    $this->delete(route("guestbooks.destroy", $guestbook))->assertForbidden();
+});
+
+test("authenticated user can delete guestbook", function() {
+    $user = userWithRole("user");
+    $guestbook = createGuestbook($user);
+    $this->actingAs($user);
+
+    $this->delete(route("guestbooks.destroy", $guestbook))
+    ->assertRedirect(route("guestbooks.index"))
+    ->assertSessionHas('success', 'Guestbook deleted successfully');
 });
 
 test('authenticated user can create new guestbook', function() {
