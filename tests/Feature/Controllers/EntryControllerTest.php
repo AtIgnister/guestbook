@@ -53,6 +53,43 @@ test('guest can view guestbook entry', function() {
         ->assertSeeText("https://example.com");
 });
 
+test('guest can view all guestbook entries', function() {
+    $guestbook = standaloneGuestbook();
+    $guestbook->entries()->create([
+        'name' => 'Test User',
+        'comment' => 'example comment',
+        'website' => 'https://example.com',
+        'approved' => !$guestbook->requires_approval,
+    ]);
+    $guestbook->entries()->create([
+        'name' => 'Test User1',
+        'comment' => 'example comment 1',
+        'website' => 'https://example1.com',
+        'approved' => !$guestbook->requires_approval,
+    ]);
+    $guestbook->entries()->create([
+        'name' => 'Test User2',
+        'comment' => 'example comment 2',
+        'website' => 'https://example2.com',
+        'approved' => !$guestbook->requires_approval,
+    ]);
+
+    $this->get(route("entries.index", $guestbook))
+    ->assertOk()
+
+    ->assertSeeText("Test User")
+    ->assertSeeText("example comment")
+    ->assertSeeText("https://example.com")
+    
+    ->assertSeeText("Test User1")
+    ->assertSeeText("example comment 1")
+    ->assertSeeText("https://example1.com")
+    
+    ->assertSeeText("Test User2")
+    ->assertSeeText("example comment 2")
+    ->assertSeeText("https://example2.com");
+});
+
 test("guest can view entry creation form", function() {
     $guestbook = standaloneGuestbook();
 
