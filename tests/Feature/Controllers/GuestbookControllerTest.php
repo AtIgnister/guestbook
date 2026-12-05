@@ -41,7 +41,7 @@ test("guestbook index only renders guestbooks belonging to user", function () {
 });
 
 test('create form redirects to login for unauthenticated user', function () {
-    $this->get(route("guestbooks.create"))->assertRedirect(route("login"));
+    $this->get(route("guestbooks.create"))->assertRedirectToRoute("login");
 });
 
 test('unauthenticated user cannot delete guestbooks', function () {
@@ -53,6 +53,11 @@ test('unauthenticated user cannot delete guestbooks', function () {
     $this->assertDatabaseHas('guestbooks', [
         'id' => $guestbook->id,
     ]);
+});
+
+test('edit form redirects to login for unauthenticated user', function() {
+    $guestbook = standaloneGuestbook();
+    $this->get(route("guestbooks.update", $guestbook))->assertRedirectToRoute("login");
 });
 
 test('unauthenticated user cannot edit guestbooks', function() {
@@ -72,6 +77,22 @@ test('unauthenticated user cannot edit guestbooks', function() {
     ]);
 });
 
+test("user cannot view edit form for guestbook that does not belong to them", function() {
+    $user = userWithRole("user");
+    $this->actingAs($user);
+
+    $guestbook = standaloneGuestbook();
+    $this->get(route("guestbooks.edit", $guestbook))->assertForbidden();
+});
+
+test("guestbook edit form renders for authenticated user", function() {
+    $user = userWithRole("user");
+    $this->actingAs($user);
+    $guestbook = createGuestbook($user);
+
+    $this->get(route("guestbooks.edit", $guestbook))->assertOk();
+});
+
 test("user cannot edit guestbook that does not belong to them", function() {
     $user = userWithRole("user");
     $this->actingAs($user);
@@ -89,6 +110,40 @@ test("user cannot edit guestbook that does not belong to them", function() {
     $this->assertDatabaseMissing('guestbooks', [
         'id' => $guestbook->id,
         'name' => 'Malicious Update',
+    ]);
+});
+
+test("authenticated user can update guestbook", function() {
+    $user = userWithRole("user");
+    $this->actingAs($user);
+
+    $guestbook = createGuestbook($user);
+    $original_attributes = [
+        "name" => $guestbook->name,
+        "style" => $guestbook->style,
+        "description" => $guestbook->description,
+        "requires_approval" => $guestbook->requires_approval,
+        "author_name" => $guestbook->author_name
+    ];
+
+    $new_attributes = [
+        "name" => "updated name",
+        "style" => ".test {color: black;}",
+        "description" => "An updated description",
+        "requires_approval" => true,
+        "author_name" => "updated author"
+    ];
+
+    $this->patch(route("guestbooks.update", $guestbook), $new_attributes)->assertRedirectToRoute("guestbooks.edit", $guestbook);
+    
+    $this->assertDatabaseHas('guestbooks', [
+        'id' => $guestbook->id,
+        ...$new_attributes
+    ]);
+
+    $this->assertDatabaseMissing('guestbooks', [
+        'id' => $guestbook->id,
+        ...$original_attributes
     ]);
 });
 
