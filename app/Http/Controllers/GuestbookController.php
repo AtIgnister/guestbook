@@ -58,7 +58,7 @@ class GuestbookController extends Controller
 
         auth()->user()->guestbooks()->create($validated);
 
-        return redirect()->route('guestbooks.index')->with('success','Guestbook created sucessfully');
+        return redirect()->route('guestbooks.index')->with('success','Guestbook created successfully');
     }
 
     /**

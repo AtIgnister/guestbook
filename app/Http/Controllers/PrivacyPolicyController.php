@@ -70,7 +70,7 @@ class PrivacyPolicyController extends Controller
             $validated
         );
 
-        return redirect()->route('privacy-policy.editAllDrafts')->with('success','Policy draft created sucessfully.');
+        return redirect()->route('privacy-policy.editAllDrafts')->with('success','Policy draft created successfully.');
     }
 
     /**
@@ -128,7 +128,7 @@ class PrivacyPolicyController extends Controller
 
         $privacyPolicy->update($validated);
 
-        return redirect()->route('privacy-policy.editAllDrafts')->with('success','Policy draft updated sucessfully.');
+        return redirect()->route('privacy-policy.editAllDrafts')->with('success','Policy draft updated successfully.');
     }
 
     /**
@@ -141,6 +141,6 @@ class PrivacyPolicyController extends Controller
         }
 
         $privacyPolicy->delete();
-        return redirect()->route('privacy-policy.editAllDrafts')->with('success','Policy draft deleted sucessfully.');
+        return redirect()->route('privacy-policy.editAllDrafts')->with('success','Policy draft deleted successfully.');
     }
 }

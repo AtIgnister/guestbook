@@ -64,7 +64,7 @@ class EntriesController extends Controller
 
         $guestbook->user->notify(new GuestbookEntryNotification($entry));
 
-        return redirect()->route('entries.index', ["guestbook" => $guestbook])->with('success','Entry created sucessfully');
+        return redirect()->route('entries.index', ["guestbook" => $guestbook])->with('success','Entry created successfully');
     }
 
     public function index(Request $request, Guestbook $guestbook) {

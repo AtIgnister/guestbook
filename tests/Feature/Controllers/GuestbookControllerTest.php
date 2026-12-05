@@ -9,7 +9,7 @@ test('index renders with one guestbook', function () {
     createGuestbook($user);
     $this->actingAs($user);
     
-    $response = $this->get(route('guestbooks.index'))->assertOk();
+    $this->get(route('guestbooks.index'))->assertOk();
 });
 
 test('index renders with multiple guestbooks', function () {
@@ -23,7 +23,7 @@ test('index renders with multiple guestbooks', function () {
 
     $this->actingAs($user);
     
-    $response = $this->get(route('guestbooks.index'))->assertOk();
+    $this->get(route('guestbooks.index'))->assertOk();
 });
 
 test("guestbook index only renders guestbooks belonging to user", function () {
@@ -59,6 +59,21 @@ test('create form renders for authenticated user', function() {
     $user = userWithRole("user");
     $this->actingAs($user);
     $this->get(route("guestbooks.create"))->assertOk();
+});
+
+test('authenticated user can create new guestbook', function() {
+    $user = userWithRole("user");
+    $this->actingAs($user);
+
+    $this->post(route('guestbooks.store'), [
+        "name" => "Testbook",
+        "style" => "* {}",
+        "description" => "Example Description",
+        "requires_approval" => false,
+        "author_name" => "Test Author"
+    ])
+    ->assertRedirect(route('guestbooks.index'))
+    ->assertSessionHas('success', 'Guestbook created successfully');
 });
 
 test('show form is stubbed', function() {

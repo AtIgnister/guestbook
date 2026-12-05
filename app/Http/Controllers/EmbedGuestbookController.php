@@ -56,7 +56,7 @@ class EmbedGuestbookController extends Controller
         // this is a really stupid hack. TODO: fix this. There's no reason to return an actual redirect here, just make it JSON
         if(!$request->boolean('no_redirect')) {
             return redirect()
-            ->route('embed.entries.index', ["guestbook" => $guestbook])->with('success','Entry created sucessfully');
+            ->route('embed.entries.index', ["guestbook" => $guestbook])->with('success','Entry created successfully');
         } else {
             return response()->json([
                 'submitted' => true
