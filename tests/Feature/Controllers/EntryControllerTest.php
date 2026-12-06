@@ -7,6 +7,21 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Validator;
 
+dataset('invalid audio captcha tokens', [
+    'nonexistent token' => [
+        null,
+        'ABC123',
+    ],
+    'incorrect answer' => [
+        'ABC123',
+        'WRONG1',
+    ],
+]);
+
+dataset('valid audio captcha answers', [
+    'uppercase answer' => ['ABC123'],
+]);
+
 test('guest can submit an entry to a guestbook', function () {
     Validator::extend('captcha', fn () => true);
 
@@ -123,9 +138,8 @@ test('author name is not prefilled for guests', function () {
         ->assertDontSee('value="Example Author"', false);
 });
 
-test('audio captcha accepts correct answer', function () {
+test('audio captcha accepts correct answer', function (string $answer) {
     $token = 'test-token';
-    $answer = 'ABC123';
 
     Cache::put(
         "audio_captcha:{$token}",
@@ -133,20 +147,9 @@ test('audio captcha accepts correct answer', function () {
         now()->addMinutes(5)
     );
 
-    expect(AudioCaptcha::validate($token, $answer))->toBeTrue();
-});
-
-test('audio captcha rejects incorrect answer', function () {
-    $token = 'test-token';
-
-    Cache::put(
-        "audio_captcha:{$token}",
-        hash('sha256', 'ABC123'),
-        now()->addMinutes(5)
-    );
-
-    expect(AudioCaptcha::validate($token, 'WRONG1'))->toBeFalse();
-});
+    expect(AudioCaptcha::validate($token, $answer))
+        ->toBeTrue();
+})->with('valid audio captcha answers');
 
 test('audio captcha token can only be used once', function () {
     $token = 'test-token';
@@ -162,10 +165,24 @@ test('audio captcha token can only be used once', function () {
     expect(AudioCaptcha::validate($token, 'ABC123'))->toBeFalse();
 });
 
-test('audio captcha rejects nonexistent token', function () {
-    expect(AudioCaptcha::validate('nonexistent-token', 'ABC123'))
+
+test('audio captcha rejects invalid tokens', function (
+    ?string $storedAnswer,
+    string $submittedAnswer
+) {
+    $token = 'test-token';
+
+    if ($storedAnswer !== null) {
+        Cache::put(
+            "audio_captcha:{$token}",
+            hash('sha256', $storedAnswer),
+            now()->addMinutes(5)
+        );
+    }
+
+    expect(AudioCaptcha::validate($token, $submittedAnswer))
         ->toBeFalse();
-});
+})->with('invalid audio captcha tokens');
 
 test('audio captcha rejects expired token', function () {
     $token = 'test-token';
