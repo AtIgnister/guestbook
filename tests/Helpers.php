@@ -60,6 +60,10 @@ function autoCreateGuestbookEntries(Guestbook $guestbook, int $amount, array $at
     return $entries;
 }
 
+function autoCreateGuestbookEntry(Guestbook $guestbook) {
+    return autoCreateGuestbookEntries($guestbook, 1)[0];
+}
+
 function sampleIP($seed = 1): GuestbookEntryIp
 {
     $hash = md5($seed);

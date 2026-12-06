@@ -266,8 +266,7 @@ test('banned user cannot submit entries', function () {
     ]);
 
     // Creating an entry automatically creates its IP record.
-    $existingEntry = autoCreateGuestbookEntries($guestbook, 1);
-    $existingEntry = $existingEntry[0];
+    $existingEntry = autoCreateGuestbookEntry($guestbook);
 
     $entryIp = $existingEntry->ip;
 
@@ -345,5 +344,22 @@ test('guest cannot see unapproved guestbook entries', function () {
 
     $this->get(route('entries.index', $guestbook))
         ->assertOk()
+        ->assertCannotSeeGuestbookEntry($entry);
+});
+
+test('users cannot see guestbook with banned admin', function () {
+    $user = userWithRole('user');
+    $admin = userWithRole('admin');
+    $guestbook = createGuestbook($user);
+
+    $entry = autoCreateGuestbookEntry($guestbook);
+
+    $user->userBan()->create([
+        'banned_by' => $admin->id,
+    ]);
+
+    $this->get(route('entries.index', $guestbook))
+        ->assertOk()
+        ->assertViewIs('guestbooks.adminIsBanned')
         ->assertCannotSeeGuestbookEntry($entry);
 });
