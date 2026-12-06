@@ -44,6 +44,22 @@ function createGuestbookEntry(
     ], $attributes));
 }
 
+function autoCreateGuestbookEntries(Guestbook $guestbook, int $amount, array $attributes = []): array {
+    $faker = fake();
+    $entries = [];
+
+    for ($i=0; $i < $amount ; $i++) { 
+        $entries[] = $guestbook->entries()->create(array_merge([
+            'name' => $faker->name(),
+            'comment' => $faker->text(),
+            'website' => $faker->url(),
+            'approved' => true,
+        ], $attributes));
+    }
+
+    return $entries;
+}
+
 function sampleIP($seed = 1): GuestbookEntryIp
 {
     $hash = md5($seed);

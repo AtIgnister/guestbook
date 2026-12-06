@@ -22,6 +22,20 @@ dataset('valid audio captcha answers', [
     'uppercase answer' => ['ABC123'],
 ]);
 
+dataset('entry amounts single page', [
+    1,
+    5,
+    10
+]);
+
+dataset('entry amounts extended', [
+    1,
+    5,
+    10,
+    15,
+    25
+]);
+
 test('guest can submit an entry to a guestbook', function () {
     Validator::extend('captcha', fn () => true);
 
@@ -69,36 +83,15 @@ test('guest can view guestbook entry', function () {
         ->assertSeeText('https://example.com');
 });
 
-test('guest can view all guestbook entries', function () {
+test('guest can view all guestbook entries', function ($amount) {
     $guestbook = standaloneGuestbook();
 
-    createGuestbookEntry($guestbook, [
-        'name' => 'Test User',
-        'comment' => 'example comment',
-        'website' => 'https://example.com',
-        'approved' => ! $guestbook->requires_approval,
-    ]);
-
-    createGuestbookEntry($guestbook, [
-        'name' => 'Test User1',
-        'comment' => 'example comment 1',
-        'website' => 'https://example1.com',
-        'approved' => ! $guestbook->requires_approval,
-    ]);
-
-    createGuestbookEntry($guestbook, [
-        'name' => 'Test User2',
-        'comment' => 'example comment 2',
-        'website' => 'https://example2.com',
-        'approved' => ! $guestbook->requires_approval,
-    ]);
+    $entries = autoCreateGuestbookEntries($guestbook, $amount);
 
     $this->get(route('entries.index', $guestbook))
         ->assertOk()
-        ->assertSeeGuestbookEntry('Test User', 'example comment', 'https://example.com')
-        ->assertSeeGuestbookEntry('Test User1', 'example comment 1', 'https://example1.com')
-        ->assertSeeGuestbookEntry('Test User2', 'example comment 2', 'https://example2.com');
-});
+        ->assertSeeGuestbookEntry(...$entries);
+})->with("entry amounts single page");
 
 test('guest can view entry creation form', function () {
     $guestbook = standaloneGuestbook();
@@ -273,11 +266,8 @@ test('banned user cannot submit entries', function () {
     ]);
 
     // Creating an entry automatically creates its IP record.
-    $existingEntry = createGuestbookEntry($guestbook, [
-        'name' => 'Previous Author',
-        'comment' => 'Previous comment',
-        'approved' => true,
-    ]);
+    $existingEntry = autoCreateGuestbookEntries($guestbook, 1);
+    $existingEntry = $existingEntry[0];
 
     $entryIp = $existingEntry->ip;
 
@@ -303,74 +293,51 @@ test('banned user cannot submit entries', function () {
     ]);
 });
 
-test('guestbook owner can view entries of their own guestbook in backend', function () {
+test('guestbook owner can view entries of their own guestbook in backend', function ($amount) {
     $user = userWithRole('user');
     $this->actingAs($user);
     $guestbook = createGuestbook($user);
 
-    createGuestbookEntry($guestbook, [
-        'name' => 'Test User',
-        'comment' => 'example comment',
-        'website' => 'https://example.com',
-    ]);
-
-    createGuestbookEntry($guestbook, [
-        'name' => 'Test User1',
-        'comment' => 'example comment 1',
-        'website' => 'https://example1.com',
-    ]);
+    $guestbookEntries = autoCreateGuestbookEntries($guestbook, $amount);
 
     $foreignGuestbook = standaloneGuestbook();
-    createGuestbookEntry($foreignGuestbook, [
-        'name' => 'User from other GB',
-        'comment' => 'You shouldnt be able to see this in the admin view',
-        'website' => 'https://cantseeme.test',
-    ]);
+    $foreignEntries = autoCreateGuestbookEntries($foreignGuestbook, $amount);
 
     $this->get(route('entries.editAll', $guestbook))
         ->assertOk()
-        ->assertSeeGuestbookEntry('Test User', 'example comment', 'https://example.com')
-        ->assertSeeGuestbookEntry('Test User1', 'example comment 1', 'https://example1.com')
-        ->assertCannotSeeGuestbookEntry('User from other GB', 'You shouldnt be able to see this in the admin view', 'https://cantseeme.test');
+        ->assertSeeGuestbookEntry(...$guestbookEntries)
+        ->assertCannotSeeGuestbookEntry(...$foreignEntries);
 
+})->with("entry amounts single page");
+
+test("guest cannot view entries in backend", function() {
+    $guestbook = standaloneGuestbook();
+
+    autoCreateGuestbookEntries($guestbook, 2);
+
+    $this->get(route("entries.editAll", $guestbook))->assertRedirect("login");
 });
 
-test('admin can see all entries in admin view', function () {
+test('admin can see all entries in admin view', function ($amount) {
     $admin = userWithRole('admin');
     $this->actingAs($admin);
+    if($amount > 1) { $amount = $amount/2; }
 
     $adminGuestbook = createGuestbook($admin);
     $foreignGuestbook = standaloneGuestbook();
 
-    createGuestbookEntry($adminGuestbook, [
-        'name' => 'Test User',
-        'comment' => 'example comment',
-        'website' => 'https://example.com',
-    ]);
-
-    createGuestbookEntry($adminGuestbook, [
-        'name' => 'Test User1',
-        'comment' => 'example comment 1',
-        'website' => 'https://example1.com',
-    ]);
-
-    createGuestbookEntry($foreignGuestbook, [
-        'name' => 'User from other GB',
-        'comment' => 'You should be able to see this in the admin view',
-        'website' => 'https://cantseeme.test',
-    ]);
+    $adminGuestbookEntries = autoCreateGuestbookEntries($adminGuestbook, $amount);
+    $foreignGuestbookEntries = autoCreateGuestbookEntries($foreignGuestbook, $amount);
 
     $this->get(route('entries.editAll'))
         ->assertOk()
-        ->assertSeeGuestbookEntry('Test User', 'example comment', 'https://example.com')
-        ->assertSeeGuestbookEntry('Test User1', 'example comment 1', 'https://example1.com')
-        ->assertSeeGuestbookEntry('User from other GB', 'You should be able to see this in the admin view', 'https://cantseeme.test');
-});
+        ->assertSeeGuestbookEntry(...$adminGuestbookEntries, ...$foreignGuestbookEntries);
+})->with("entry amounts single page");
 
 test('guest cannot see unapproved guestbook entries', function () {
     $guestbook = standaloneGuestbook();
 
-    createGuestbookEntry($guestbook, [
+    $entry = createGuestbookEntry($guestbook, [
         'name' => 'Unapproved User',
         'comment' => 'This should not be visible',
         'approved' => false,
@@ -378,8 +345,5 @@ test('guest cannot see unapproved guestbook entries', function () {
 
     $this->get(route('entries.index', $guestbook))
         ->assertOk()
-        ->assertCannotSeeGuestbookEntry(
-            'Unapproved User',
-            'This should not be visible'
-        );
+        ->assertCannotSeeGuestbookEntry($entry);
 });

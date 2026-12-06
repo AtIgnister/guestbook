@@ -1,9 +1,10 @@
 <?php
 
 namespace Illuminate\Testing;
+use App\Models\GuestbookEntries;
 
 /**
- * @method $this assertSeeGuestbookEntry(string $author, string $comment, ?string $website = null)
- * @method $this assertCannotSeeGuestbookEntry(string $author, string $comment, ?string $website = null)
+ * @method $this assertSeeGuestbookEntry(GuestbookEntries ...$guestbookEntries)
+ * @method $this assertCannotSeeGuestbookEntry(GuestbookEntries ...$guestbookEntries)
  */
 class TestResponse {}

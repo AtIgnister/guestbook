@@ -1,17 +1,18 @@
 <?php
 
+use App\Models\GuestbookEntries;
 use Illuminate\Testing\TestResponse;
 
 TestResponse::macro('assertSeeGuestbookEntry', function (
-    string $author,
-    string $comment,
-    ?string $website = null
+    GuestbookEntries ...$guestbookEntries
 ) {
-    $this->assertSeeText($author)
-        ->assertSeeText($comment);
+    foreach ($guestbookEntries as $entry) { 
+        $this->assertSeeText($entry->name)
+            ->assertSeeText($entry->comment);
 
-    if ($website !== null) {
-        $this->assertSeeText($website);
+        if ($entry->website !== null) {
+            $this->assertSeeText($entry->website);
+        }
     }
 
     return $this;
@@ -21,16 +22,18 @@ TestResponse::macro('assertSeeGuestbookEntry', function (
  * @mixin TestResponse
  */
 TestResponse::macro('assertCannotSeeGuestbookEntry', function (
-    string $author,
-    string $comment,
-    ?string $website = null
+    GuestbookEntries ...$guestbookEntries
 ) {
-    $this->assertDontSeeText($author)
-        ->assertDontSeeText($comment);
+    foreach ($guestbookEntries as $entry) { 
+        $this->assertDontSeeText($entry->name)
+            ->assertDontSeeText($entry->comment);
 
-    if ($website !== null) {
-        $this->assertDontSeeText($website);
+        if ($entry->website !== null) {
+            $this->assertDontSeeText($entry->website);
+        }
     }
+
+
 
     return $this;
 });
