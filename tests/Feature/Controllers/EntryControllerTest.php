@@ -50,7 +50,7 @@ test('guest can submit an entry to a guestbook', function () {
         'captcha' => '12345',
         'captcha_type' => 'image',
     ])
-        ->assertRedirect(route('entries.index', $guestbook))
+        ->assertRedirectToRoute('entries.index', $guestbook)
         ->assertSessionHas('success', 'Entry created successfully');
 
     $this->assertDatabaseHas('guestbook_entries', [
@@ -208,7 +208,7 @@ test('guest can submit entry with valid audio captcha', function () {
         'captcha_type' => 'audio',
         'captcha_key' => $token,
     ])
-        ->assertRedirect(route('entries.index', $guestbook))
+        ->assertRedirectToRoute('entries.index', $guestbook)
         ->assertSessionHas('success', 'Entry created successfully');
 
     $this->assertDatabaseHas('guestbook_entries', [
@@ -314,7 +314,8 @@ test("guest cannot view entries in backend", function() {
 
     autoCreateGuestbookEntries($guestbook, 2);
 
-    $this->get(route("entries.editAll", $guestbook))->assertRedirect("login");
+    $this->get(route("entries.editAll", $guestbook))
+        ->assertRedirectToRoute("login");
 });
 
 test('admin can see all entries in admin view', function ($amount) {
@@ -362,4 +363,35 @@ test('users cannot see guestbook with banned admin', function () {
         ->assertOk()
         ->assertViewIs('guestbooks.adminIsBanned')
         ->assertCannotSeeGuestbookEntry($entry);
+});
+
+test('guestbook owner can delete guestbook entry', function() {
+    $user = userWithRole('user');
+    $guestbook = createGuestbook($user);
+    $this->actingAs($user);
+
+    $entries = autoCreateGuestbookEntries($guestbook, 3);
+
+    $this->delete(route("entries.destroy", $entries[1]))
+        ->assertRedirectBack()
+        ->assertSessionHas('status', 'Entry deleted');
+});
+
+test('guest cannot delete guestbook entry', function() {
+    $user = userWithRole('user');
+    $guestbook = createGuestbook($user);
+
+    $entries = autoCreateGuestbookEntries($guestbook, 3);
+
+    $entry = $entries[1];
+    $this->delete(route("entries.destroy", $entry))
+        ->assertRedirectToRoute("login");
+
+    $this->assertDatabaseHas('guestbook_entries', [
+        'guestbook_id' => $entry->guestbook->id,
+        'name' => $entry->name,
+        'comment' => $entry->comment,
+        'website' => $entry->website,
+        'approved' => $entry->approved,
+    ]);
 });
