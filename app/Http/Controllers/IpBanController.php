@@ -5,9 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Guestbook;
 use App\Models\GuestbookEntries;
 use App\Models\GuestbookEntryIp;
-use App\Models\User;
-use Illuminate\Http\Request;
 use App\Models\IpBan;
+use Illuminate\Http\Request;
 
 class IpBanController extends Controller
 {
@@ -24,22 +23,22 @@ class IpBanController extends Controller
      */
     public function create(Request $request, GuestbookEntryIp $entryIp)
     {
-        return view("ipBans.create", [
-            'entryIp' => $entryIp
+        return view('ipBans.create', [
+            'entryIp' => $entryIp,
         ]);
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request, GuestbookEntries $guestbookEntry) {
-        if($request->user()->hasRole('admin')) {
+    public function store(Request $request, GuestbookEntries $guestbookEntry)
+    {
+        if ($request->user()->hasRole('admin')) {
             return $this->storeGlobal($request, $guestbookEntry);
         } else {
             return $this->storeLocal($request, $guestbookEntry);
         }
     }
-
 
     private function storeLocal(Request $request, GuestbookEntries $guestbookEntry)
     {
@@ -122,7 +121,6 @@ class IpBanController extends Controller
             ->with('success', 'IP ban removed.');
     }
 
-
     public function clearBans(Request $request, Guestbook $guestbook)
     {
         // Optional authorization
@@ -132,8 +130,8 @@ class IpBanController extends Controller
 
         // Delete all bans linked to this guestbook
         IpBan::where('guestbook_id', $guestbook->id)
-        ->where('is_global', false)
-        ->delete();
+            ->where('is_global', false)
+            ->delete();
 
         return redirect()->back()->with('success', 'All IP bans for this guestbook have been cleared.');
     }

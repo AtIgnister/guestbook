@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Models\Concerns\Searchable;
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -15,8 +16,8 @@ use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable, TwoFactorAuthenticatable, HasRoles, Searchable;
+    /** @use HasFactory<UserFactory> */
+    use HasFactory, HasRoles, Notifiable, Searchable, TwoFactorAuthenticatable;
 
     protected array $searchable = [
         'name',
@@ -80,7 +81,8 @@ class User extends Authenticatable
             ->implode('');
     }
 
-    public function guestbooks(): HasMany {
+    public function guestbooks(): HasMany
+    {
         return $this->hasMany(Guestbook::class);
     }
 
@@ -89,21 +91,25 @@ class User extends Authenticatable
         return $this->hasOne(UserBan::class);
     }
 
-    public function ownsEntry(GuestbookEntries $entry) {
+    public function ownsEntry(GuestbookEntries $entry)
+    {
         return $entry->guestbook->user->id === $this->id;
     }
 
-    public function ownsGuestbook(Guestbook $guestbook) {
+    public function ownsGuestbook(Guestbook $guestbook)
+    {
         return $guestbook->user->id === $this->id;
     }
 
-    public function hasUnreadEntries() {
+    public function hasUnreadEntries()
+    {
         return $this->unreadNotifications()
             ->limit(1)
             ->exists();
     }
 
-    public function twoFactorSecretPlain(): ?string {
+    public function twoFactorSecretPlain(): ?string
+    {
         if (! $this->two_factor_secret) {
             return null;
         }

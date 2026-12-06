@@ -2,18 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Invite;
+use App\Notifications\UserInvited;
 use Auth;
+use Exception;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
-use App\Http\Controllers\Controller;
-use App\Notifications\UserInvited;
-use Illuminate\Http\Request;
-use App\Models\Invite;
-use Exception;
 
 class InviteController extends Controller
 {
-    public function show(){
+    public function show()
+    {
         return view('admin.invite');
     }
 

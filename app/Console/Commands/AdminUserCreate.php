@@ -2,10 +2,10 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
-use Spatie\Permission\Models\Role;
 use App\Models\User;
 use Hash;
+use Illuminate\Console\Command;
+use Spatie\Permission\Models\Role;
 
 class AdminUserCreate extends Command
 {
@@ -41,6 +41,7 @@ class AdminUserCreate extends Command
 
         if (User::where('email', $email)->exists()) {
             $this->error('User already exists.');
+
             return self::FAILURE;
         }
 
@@ -50,10 +51,10 @@ class AdminUserCreate extends Command
             'email' => $email,
             'password' => Hash::make($password),
         ]);
-        
+
         // Assign admin role
         $user->assignRole($role);
-        
+
         $this->info('Admin user created successfully!');
         $this->info("Email: {$user->email}");
 

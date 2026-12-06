@@ -7,7 +7,7 @@ use App\Models\UserBan;
 
 class UserBanPolicy
 {
-     /**
+    /**
      * Determine whether the user can view any models.
      */
     public function viewAny(User $user): bool
@@ -20,11 +20,11 @@ class UserBanPolicy
      */
     public function view(User $user, User $model): bool
     {
-        if($user->userBan()->exists()) {
+        if ($user->userBan()->exists()) {
             return false;
         }
 
-        if($user->hasRole("admin")) {
+        if ($user->hasRole('admin')) {
             return true;
         }
 
@@ -36,11 +36,11 @@ class UserBanPolicy
      */
     public function create(User $user): bool
     {
-        if($user->userBan()->exists()) {
+        if ($user->userBan()->exists()) {
             return false;
         }
 
-        return $user->hasRole("admin");
+        return $user->hasRole('admin');
     }
 
     /**
@@ -48,11 +48,11 @@ class UserBanPolicy
      */
     public function update(User $user, UserBan $model): bool
     {
-        if($user->userBan()->exists()) {
+        if ($user->userBan()->exists()) {
             return false;
         }
 
-        if($user->hasRole("admin")) {
+        if ($user->hasRole('admin')) {
             return true;
         }
 
@@ -64,11 +64,11 @@ class UserBanPolicy
      */
     public function delete(User $user, UserBan $model): bool
     {
-        if($user->userBan()->exists()) {
+        if ($user->userBan()->exists()) {
             return false;
         }
 
-        if($user->hasRole("admin")) {
+        if ($user->hasRole('admin')) {
             return true;
         }
 

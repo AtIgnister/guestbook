@@ -14,19 +14,19 @@ Route::get(
     '/audio-captcha/audio/{id}',
     [AudioCaptchaController::class, 'audio']
 )->name('audio-captcha.audio')
-->middleware('throttle:30,1');
+    ->middleware('throttle:30,1');
 
 Route::get(
-        '/{guestbook}/entries/json',
-        [ExportGuestbookJsonController::class, 'exportEntriesForApi']
-)->name("api.entries.json")
-->middleware('throttle:30,1');
+    '/{guestbook}/entries/json',
+    [ExportGuestbookJsonController::class, 'exportEntriesForApi']
+)->name('api.entries.json')
+    ->middleware('throttle:30,1');
 
 Route::get(
-        '/{guestbook}/json',
-        [ExportGuestbookJsonController::class, 'exportGuestbookForApi']
-)->name("api.json")
-->middleware('throttle:30,1');
+    '/{guestbook}/json',
+    [ExportGuestbookJsonController::class, 'exportGuestbookForApi']
+)->name('api.json')
+    ->middleware('throttle:30,1');
 
 // <!-- Embed Route --!>
 Route::get('/embeds/{guestbook}/embed.js', function ($guestbook) {
@@ -38,6 +38,6 @@ Route::get('/embeds/{guestbook}/embed.js', function ($guestbook) {
         ->header('Cache-Control', 'public, max-age=7200')
         ->header('Access-Control-Allow-Origin', '*');
 })
-->middleware('throttle:30,1')
-->name("api.guestbook.embedjs");
+    ->middleware('throttle:30,1')
+    ->name('api.guestbook.embedjs');
 // <!-- Embed Route --!>

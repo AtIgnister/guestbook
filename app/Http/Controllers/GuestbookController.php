@@ -3,8 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Guestbook;
-use App\Helpers\IpHelper;
-use Auth;
 use Illuminate\Http\Request;
 
 class GuestbookController extends Controller
@@ -18,14 +16,14 @@ class GuestbookController extends Controller
             (int) $request->query('per_page', 10),
             50
         );
-        
+
         $guestbooks = Guestbook::query()
             ->visibilityRestriction($request->user())
             ->search($request->query('search'))
             ->latest()
             ->paginate($perPage)
             ->withQueryString();
-        
+
         return view('guestbooks.index', compact('guestbooks'));
     }
 
@@ -42,29 +40,28 @@ class GuestbookController extends Controller
      */
     public function store(Request $request)
     {
-        if($request->user()->cannot('create', Guestbook::class)) {
+        if ($request->user()->cannot('create', Guestbook::class)) {
             abort(403);
         }
 
         $validated = $request->validate([
-            'name' =>'required|max:255',
+            'name' => 'required|max:255',
             'style' => 'nullable',
             'description' => 'nullable|max:1000',
             'requires_approval' => 'nullable|boolean',
             'author_name' => 'nullable|string|max:255',
         ]);
         $validated['requires_approval'] = $request->boolean('requires_approval');
-        
 
         auth()->user()->guestbooks()->create($validated);
 
-        return redirect()->route('guestbooks.index')->with('success','Guestbook created successfully');
+        return redirect()->route('guestbooks.index')->with('success', 'Guestbook created successfully');
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(guestbook $guestbook)
+    public function show(Guestbook $guestbook)
     {
         abort(404);
     }
@@ -72,26 +69,26 @@ class GuestbookController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(Request $request, guestbook $guestbook)
+    public function edit(Request $request, Guestbook $guestbook)
     {
         if ($request->user()->cannot('update', $guestbook)) {
             abort(403);
         }
 
-        return view('guestbooks.edit', compact(["guestbook"]));
+        return view('guestbooks.edit', compact(['guestbook']));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, guestbook $guestbook)
+    public function update(Request $request, Guestbook $guestbook)
     {
         if ($request->user()->cannot('update', $guestbook)) {
             abort(403);
         }
 
         $validated = $request->validate([
-            'name' =>'required|max:255',
+            'name' => 'required|max:255',
             'style' => 'nullable',
             'description' => 'nullable|max:1000',
             'requires_approval' => 'nullable|boolean',
@@ -102,24 +99,26 @@ class GuestbookController extends Controller
         $guestbook->update($validated);
 
         return redirect()
-    ->route('guestbooks.edit', $guestbook)
-    ->with('success', 'Guestbook updated successfully');
+            ->route('guestbooks.edit', $guestbook)
+            ->with('success', 'Guestbook updated successfully');
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Request $request, guestbook $guestbook)
+    public function destroy(Request $request, Guestbook $guestbook)
     {
         if ($request->user()->cannot('delete', $guestbook)) {
             abort(403);
         }
 
         $guestbook->delete();
-        return redirect()->route('guestbooks.index')->with('success','Guestbook deleted successfully');
+
+        return redirect()->route('guestbooks.index')->with('success', 'Guestbook deleted successfully');
     }
 
-    public function delete(Request $request, guestbook $guestbook) {
+    public function delete(Request $request, Guestbook $guestbook)
+    {
         return view('guestbooks.delete', compact(['guestbook']));
     }
 }

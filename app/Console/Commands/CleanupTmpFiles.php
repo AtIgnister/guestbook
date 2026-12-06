@@ -2,13 +2,14 @@
 
 namespace App\Console\Commands;
 
+use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
-use Carbon\Carbon;
 
 class CleanupTmpFiles extends Command
 {
     protected $signature = 'tmp:cleanup {--minutes=10 : Delete files older than this}';
+
     protected $description = 'Delete old temporary files in storage/app/public/tmp';
 
     public function handle(): int
@@ -19,6 +20,7 @@ class CleanupTmpFiles extends Command
 
         if (! $disk->exists($path)) {
             $this->info('No tmp directory found.');
+
             return self::SUCCESS;
         }
 

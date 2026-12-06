@@ -1,16 +1,14 @@
 <?php
 
+use App\Models\Guestbook;
+use App\Models\GuestbookEntries;
 use App\Models\GuestbookEntryIp;
 use App\Models\User;
-use App\Models\IpBan;
 
 // Some custom helper functions we want available in all of our test cases.
 
 /**
  * Create a user with a specific role.
- *
- * @param string $role
- * @return User
  */
 function userWithRole(string $role): User
 {
@@ -20,18 +18,30 @@ function userWithRole(string $role): User
     return $user;
 }
 
-function standaloneGuestbook(): \App\Models\Guestbook
+function standaloneGuestbook(): Guestbook
 {
-    return \App\Models\Guestbook::factory()->create([
+    return Guestbook::factory()->create([
         'user_id' => userWithRole('user')->id,
     ]);
 }
 
-function createGuestbook(User $user): \App\Models\Guestbook
+function createGuestbook(User $user): Guestbook
 {
-        return \App\Models\Guestbook::factory()->create([
+    return Guestbook::factory()->create([
         'user_id' => $user->id,
     ]);
+}
+
+function createGuestbookEntry(
+    Guestbook $guestbook,
+    array $attributes = []
+): GuestbookEntries {
+    return $guestbook->entries()->create(array_merge([
+        'name' => 'Test User',
+        'comment' => 'example comment',
+        'website' => 'https://example.com',
+        'approved' => true,
+    ], $attributes));
 }
 
 function sampleIP($seed = 1): GuestbookEntryIp
@@ -41,7 +51,6 @@ function sampleIP($seed = 1): GuestbookEntryIp
 
     return new GuestbookEntryIp([
         'ip' => $ip,
-        ''
+        '',
     ]);
 }
-

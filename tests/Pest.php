@@ -1,6 +1,11 @@
 <?php
-use Spatie\Permission\PermissionRegistrar;
+
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
+use Tests\TestCase;
+
+require_once __DIR__.'/Support/TestResponseMacros.php';
 /*
 |--------------------------------------------------------------------------
 | Test Case
@@ -12,19 +17,19 @@ use Spatie\Permission\Models\Role;
 |
 */
 
-pest()->extend(Tests\TestCase::class)
-    ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
+pest()->extend(TestCase::class)
+    ->use(RefreshDatabase::class)
     ->in('Feature')
     ->beforeEach(function () {
-        app(\Spatie\Permission\PermissionRegistrar::class)
+        app(PermissionRegistrar::class)
             ->forgetCachedPermissions();
 
-        \Spatie\Permission\Models\Role::firstOrCreate([
+        Role::firstOrCreate([
             'name' => 'user',
             'guard_name' => 'web',
         ]);
 
-        \Spatie\Permission\Models\Role::firstOrCreate([
+        Role::firstOrCreate([
             'name' => 'admin',
             'guard_name' => 'web',
         ]);

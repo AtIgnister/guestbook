@@ -5,8 +5,8 @@ namespace App\Services;
 use Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
-use Str;
 use Illuminate\Support\Facades\Validator;
+use Str;
 
 class AudioCaptcha
 {
@@ -14,13 +14,14 @@ class AudioCaptcha
     // 1. User calls audio captcha/generate
     // 2. return captcha token in JSON form and link pointing to audio file
     // 3. User can submit Token + answer to api, and then we check for correctness
-    public function getCaptcha() {
+    public function getCaptcha()
+    {
         return response()->json(AudioCaptcha::generate());
     }
 
-
-    private static function generate(int $chars = 6): array {
-        $token  = Str::uuid()->toString();
+    private static function generate(int $chars = 6): array
+    {
+        $token = Str::uuid()->toString();
         $answer = Str::upper(Str::random($chars));
 
         Cache::put(
@@ -30,12 +31,13 @@ class AudioCaptcha
         );
 
         return [
-            'token'   => $token,
+            'token' => $token,
             'mp3Link' => self::generateAudio($answer),
         ];
     }
 
-    public static function validate(string $token, string $input): bool {
+    public static function validate(string $token, string $input): bool
+    {
         $cacheKey = "audio_captcha:{$token}";
         $expected = Cache::get($cacheKey);
 
@@ -55,8 +57,8 @@ class AudioCaptcha
     {
         $answer = strtolower($answer);
         $lettersPath = storage_path('app/captcha/letters');
-        $tmpPath     = storage_path('app/captcha/tmp');
-        $publicDisk  = Storage::disk('public');
+        $tmpPath = storage_path('app/captcha/tmp');
+        $publicDisk = Storage::disk('public');
 
         if (! is_dir($tmpPath)) {
             mkdir($tmpPath, 0755, true);
@@ -64,9 +66,9 @@ class AudioCaptcha
 
         $id = Str::uuid()->toString();
 
-        $listFile   = "$tmpPath/{$id}.txt";
+        $listFile = "$tmpPath/{$id}.txt";
         $silenceMp3 = "$tmpPath/silence.mp3";
-        $outputMp3  = "$tmpPath/{$id}.mp3";
+        $outputMp3 = "$tmpPath/{$id}.mp3";
 
         if (! file_exists($silenceMp3)) {
             exec(
@@ -110,29 +112,33 @@ class AudioCaptcha
         return route('audio-captcha.audio', ['id' => $id]);
     }
 
-    public static function captcha_verify($request, $type) {
-        if($type === 'image') {
+    public static function captcha_verify($request, $type)
+    {
+        if ($type === 'image') {
             return self::captcha_verify_img($request);
         }
-        if($type === 'audio') {
+        if ($type === 'audio') {
             return self::captcha_verify_audio($request);
         }
 
         return false;
     }
 
-    private static function captcha_verify_img($request) {
+    private static function captcha_verify_img($request)
+    {
         $rules = [
-            'captcha' => 'required|captcha_api:' . $request->input('key') . ',default',
+            'captcha' => 'required|captcha_api:'.$request->input('key').',default',
         ];
         $validator = Validator::make($request->all(), $rules);
-        return !$validator->fails();
+
+        return ! $validator->fails();
     }
 
-
-    private static function captcha_verify_audio($request) {
+    private static function captcha_verify_audio($request)
+    {
         $captcha = $request->input('captcha');
         $key = $request->input('key');
+
         return AudioCaptcha::validate($key, $captcha);
     }
 }

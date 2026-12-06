@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\GuestbookEntries;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class ReplyController extends Controller
@@ -14,7 +14,7 @@ class ReplyController extends Controller
             abort(403);
         }
 
-        if($entry->is_reply) {
+        if ($entry->is_reply) {
             abort(403);
         }
 
@@ -31,7 +31,7 @@ class ReplyController extends Controller
             'website' => null,
             'comment' => $validated['comment'],
 
-            'approved' => !$entry->guestbook->requires_approval,
+            'approved' => ! $entry->guestbook->requires_approval,
         ]);
 
         return redirect()

@@ -4,14 +4,13 @@ namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Models\Invite;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Fortify;
-use App\Models\Invite;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -54,18 +53,20 @@ class FortifyServiceProvider extends ServiceProvider
 
         Fortify::registerView(function (Request $request) {
             $validated = $request->validate([
-            'token' => 'required'
+                'token' => 'required',
             ]);
 
-            $invite = Invite::where('id',$validated['token'])->first();
-            if($invite){
+            $invite = Invite::where('id', $validated['token'])->first();
+            if ($invite) {
                 session(['token_invitation' => $validated['token']]);
-                return view('livewire.auth.register'); 
+
+                return view('livewire.auth.register');
             }
+
             return redirect('/');
-            
+
         });
-        
+
         Fortify::resetPasswordView(fn () => view('livewire.auth.reset-password'));
         Fortify::requestPasswordResetLinkView(fn () => view('livewire.auth.forgot-password'));
     }

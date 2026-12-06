@@ -2,11 +2,12 @@
 
 namespace Database\Factories;
 
-use Illuminate\Database\Eloquent\Factories\Factory;
 use App\Models\GuestbookEntryIp;
+use App\Models\IpBan;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\IpBan>
+ * @extends Factory<IpBan>
  */
 class IpBanFactory extends Factory
 {

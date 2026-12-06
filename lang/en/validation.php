@@ -197,6 +197,6 @@ return [
 
     'attributes' => [],
 
-    'captcha' => 'The captcha was incorrect. Please try again.'
+    'captcha' => 'The captcha was incorrect. Please try again.',
 
 ];

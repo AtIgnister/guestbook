@@ -5,6 +5,7 @@ namespace App\Policies;
 use App\Helpers\UserBanHelper;
 use App\Models\GuestbookEntries;
 use App\Models\User;
+
 class GuestbookEntriesPolicy
 {
     /**
@@ -12,7 +13,7 @@ class GuestbookEntriesPolicy
      */
     public function viewAny(User $user): bool
     {
-        if($user->hasRole("admin")) {
+        if ($user->hasRole('admin')) {
             return true;
         }
 
@@ -24,7 +25,7 @@ class GuestbookEntriesPolicy
      */
     public function view(User $user, GuestbookEntries $guestbookEntries): bool
     {
-        if($user->hasRole("admin")) {
+        if ($user->hasRole('admin')) {
             return true;
         }
 
@@ -36,7 +37,7 @@ class GuestbookEntriesPolicy
      */
     public function create(User $user): bool
     {
-        if(UserBanHelper::isBanned($user)) {
+        if (UserBanHelper::isBanned($user)) {
             return false;
         }
 
@@ -56,7 +57,7 @@ class GuestbookEntriesPolicy
      */
     public function delete(User $user, GuestbookEntries $guestbookEntry): bool
     {
-        if($user->hasRole("admin")) {
+        if ($user->hasRole('admin')) {
             return true;
         }
 
@@ -79,11 +80,13 @@ class GuestbookEntriesPolicy
         return false;
     }
 
-    public function approve(User $user, GuestbookEntries $guestbookEntry): bool {
+    public function approve(User $user, GuestbookEntries $guestbookEntry): bool
+    {
         return $guestbookEntry->guestbook->user_id === $user->id;
     }
 
-    public function reply(User $user, GuestbookEntries $guestbookEntry): bool {
+    public function reply(User $user, GuestbookEntries $guestbookEntry): bool
+    {
         return $user->ownsGuestbook($guestbookEntry->guestbook);
     }
 }

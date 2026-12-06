@@ -12,7 +12,7 @@ class PrivacyPolicySeeder extends Seeder
      */
     public function run(): void
     {
-        if(PrivacyPolicy::exists()) {
+        if (PrivacyPolicy::exists()) {
             return;
         }
 
@@ -20,8 +20,8 @@ class PrivacyPolicySeeder extends Seeder
 
         $policy = PrivacyPolicy::create(
             [
-                "content" => $content,
-                "change_summary" => "Initial Version",
+                'content' => $content,
+                'change_summary' => 'Initial Version',
             ]
         );
 

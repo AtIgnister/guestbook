@@ -2,14 +2,11 @@
 
 namespace App\Notifications;
 
+use App\Models\Invite;
 use App\Models\User;
-use Illuminate\Support\Facades\URL;
-use Spatie\Permission\Models\Role;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
-use App\Models\Invite;
 
 class UserInvited extends Notification
 {
@@ -33,7 +30,7 @@ class UserInvited extends Notification
         return ['mail'];
     }
 
-    //TODO: set up mail service 
+    // TODO: set up mail service
     /**
      * Get the mail representation of the notification.
      */
@@ -41,7 +38,7 @@ class UserInvited extends Notification
     {
         $appName = env('APP_NAME');
 
-        $url = route('register', ['token'=>$this->invite->id]);
+        $url = route('register', ['token' => $this->invite->id]);
 
         return (new MailMessage)
             ->subject("{$appName} Invitation")

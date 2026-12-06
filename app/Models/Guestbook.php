@@ -2,27 +2,28 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Searchable;
+use App\Models\Concerns\VisibilityRestriction;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use App\Models\GuestbookEntries;
 use Illuminate\Support\Str;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
-use App\Models\Concerns\VisibilityRestriction;
-use App\Models\Concerns\Searchable;
-use Illuminate\Database\Eloquent\Collection;
 
 class Guestbook extends Model
 {
-    use HasUuids, VisibilityRestriction, Searchable, HasFactory;
-    protected $fillable = [ 
-        "name",
-        "style",
-        "description",
+    use HasFactory, HasUuids, Searchable, VisibilityRestriction;
+
+    protected $fillable = [
+        'name',
+        'style',
+        'description',
         'requires_approval',
-        "author_name"
+        'author_name',
     ];
+
     protected array $searchable = [
         'name',
         'description',
@@ -33,31 +34,34 @@ class Guestbook extends Model
         'requires_approval' => 'boolean',
     ];
 
-
-    public function user(): BelongsTo {
+    public function user(): BelongsTo
+    {
         return $this->belongsTo(User::class);
     }
 
-    public function entries(): HasMany { 
+    public function entries(): HasMany
+    {
         return $this->hasMany(GuestbookEntries::class);
     }
 
-    public function ownsEntry(GuestbookEntries $entry) {
+    public function ownsEntry(GuestbookEntries $entry)
+    {
         return $entry->guestbook->id === $this->id;
     }
 
-    public static function booted() {
+    public static function booted()
+    {
         static::creating(function ($model) {
             $model->id = Str::uuid();
         });
     }
 
-    public function getAllVisibleToplevelEntries(): Collection {
+    public function getAllVisibleToplevelEntries(): Collection
+    {
         return $this->entries()
             ->where('is_reply', false)
             ->where('approved', true)
             ->latest('posted_at')
             ->get();
     }
-    
 }

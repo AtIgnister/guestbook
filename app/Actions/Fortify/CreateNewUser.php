@@ -2,12 +2,11 @@
 
 namespace App\Actions\Fortify;
 
+use App\Models\Invite;
 use App\Models\User;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rule;
-use Spatie\Permission\Models\Role;
-use App\Models\Invite;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
+use Spatie\Permission\Models\Role;
 
 class CreateNewUser implements CreatesNewUsers
 {
@@ -25,8 +24,8 @@ class CreateNewUser implements CreatesNewUsers
             'password' => $this->passwordRules(),
         ])->validate();
 
-        $invite = Invite::where('id',session('token_invitation'))->first();
-        if(!$invite){
+        $invite = Invite::where('id', session('token_invitation'))->first();
+        if (! $invite) {
             abort(403);
         }
 
@@ -37,7 +36,7 @@ class CreateNewUser implements CreatesNewUsers
             'email_verified_at' => now(),
         ]);
 
-        if(Role::exists($invite->role)) {
+        if (Role::exists($invite->role)) {
             $user->assignRole($invite->role);
         }
 

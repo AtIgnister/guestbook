@@ -1,6 +1,7 @@
 <?php
-use Carbon\Carbon;
+
 use App\Models\Invite;
+use Carbon\Carbon;
 
 test('it deletes invites older than one month', function () {
     Carbon::setTestNow(now());

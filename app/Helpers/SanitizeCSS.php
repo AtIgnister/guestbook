@@ -1,5 +1,7 @@
 <?php
+
 namespace App\Helpers;
+
 use Sabberworm\CSS\OutputFormat;
 use Sabberworm\CSS\Parser;
 
@@ -24,7 +26,6 @@ class SanitizeCSS
         foreach ($cssDoc->getAllRuleSets() as $ruleSet) {
 
             $rulesToRemove = [];
-
 
             foreach ($ruleSet->getRules() as $rule) {
                 $property = strtolower($rule->getRule());
@@ -67,7 +68,7 @@ class SanitizeCSS
                 return true;
             }
         }
+
         return false;
     }
-
 }

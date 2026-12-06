@@ -18,8 +18,8 @@ class SandboxedHeadingRenderer implements NodeRendererInterface
 
         $attrs = $node->data->get('attributes') ?? [];
 
-        $attrs['class'] = trim($attrs['class'] ?? '') . ' h';
-        $attrs['class'] = trim(($attrs['class'] ?? '') . ' h' . $node->getLevel());
+        $attrs['class'] = trim($attrs['class'] ?? '').' h';
+        $attrs['class'] = trim(($attrs['class'] ?? '').' h'.$node->getLevel());
 
         return new HtmlElement(
             'p',

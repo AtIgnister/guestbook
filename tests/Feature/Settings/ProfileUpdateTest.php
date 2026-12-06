@@ -74,4 +74,4 @@ test('correct password must be provided to delete account', function () {
     $response->assertHasErrors(['password']);
 
     expect($user->fresh())->not->toBeNull();
-})->todo("this is done client side, with regular alpinejs. TODO: figure out how to make a test for this");
+})->todo('this is done client side, with regular alpinejs. TODO: figure out how to make a test for this');

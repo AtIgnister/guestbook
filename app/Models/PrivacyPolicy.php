@@ -2,18 +2,20 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
-use Illuminate\Support\Facades\Mail;
 use App\Mail\PublishedPrivacyPolicyNotification;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Mail;
+
 class PrivacyPolicy extends Model
 {
     use HasUuids;
-    protected $fillable = [ 
-        "content",
-        "change_summary",
-        "visible",
+
+    protected $fillable = [
+        'content',
+        'change_summary',
+        'visible',
     ];
 
     protected $casts = [
@@ -22,8 +24,9 @@ class PrivacyPolicy extends Model
         'published_at' => 'datetime',
     ];
 
-    public function publish() {
-        if($this->published_at) {
+    public function publish()
+    {
+        if ($this->published_at) {
             return;
         }
 
@@ -39,23 +42,27 @@ class PrivacyPolicy extends Model
         return $this;
     }
 
-    public static function getDrafts() {
+    public static function getDrafts()
+    {
         return PrivacyPolicy::where('is_draft', true)->get();
     }
 
-    public static function getPublished() {
+    public static function getPublished()
+    {
         return PrivacyPolicy::where('is_draft', false)
             ->orderByDesc('published_at')
             ->get();
     }
 
-    public static function publicList(): Builder {
+    public static function publicList(): Builder
+    {
         return PrivacyPolicy::where('visible', true)
             ->where('is_draft', false)
             ->orderByDesc('published_at');
     }
 
-    public static function getCurrent() {
+    public static function getCurrent()
+    {
         return self::publicList()->first();
     }
 }

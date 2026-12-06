@@ -25,7 +25,7 @@ return new class extends Migration
                 ->constrained()
                 ->cascadeOnDelete();
 
-            $table->boolean("is_global");
+            $table->boolean('is_global');
             $table->index(['is_global', 'guestbook_id']);
 
             $table->timestamps();

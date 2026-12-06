@@ -17,7 +17,7 @@ class UserController extends Controller
             (int) $request->query('per_page', 10),
             50
         );
-        
+
         $users = User::query()
             ->search($request->query('search'))
             ->latest()
@@ -49,8 +49,8 @@ class UserController extends Controller
     public function show(User $user)
     {
         $guestbooks = $user->guestbooks()
-        ->latest()
-        ->paginate(10);
+            ->latest()
+            ->paginate(10);
 
         $user->load('userBan');
 
@@ -88,7 +88,8 @@ class UserController extends Controller
     /**
      * Displays from for deleting resource.
      */
-    public function delete(User $user) {
+    public function delete(User $user)
+    {
         return view('users.delete', compact('user'));
     }
 
@@ -126,7 +127,7 @@ class UserController extends Controller
         }
 
         $user->resetTwoFactor();
-        
+
         return back()->with('status', 'Two-factor authentication has been reset.');
     }
 }

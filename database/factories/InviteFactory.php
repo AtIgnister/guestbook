@@ -21,7 +21,7 @@ class InviteFactory extends Factory
             'created_at' => now(),
             'updated_at' => now(),
             'email' => fake()->safeEmail(),
-            'role' => 'user'
+            'role' => 'user',
         ];
     }
 }

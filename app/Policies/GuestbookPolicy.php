@@ -4,7 +4,6 @@ namespace App\Policies;
 
 use App\Models\Guestbook;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class GuestbookPolicy
 {
@@ -37,7 +36,7 @@ class GuestbookPolicy
      */
     public function update(User $user, Guestbook $guestbook): bool
     {
-        if($user->hasRole('admin')) {
+        if ($user->hasRole('admin')) {
             return true;
         }
 
@@ -68,7 +67,8 @@ class GuestbookPolicy
         return false;
     }
 
-    public function clearBans(User $user, Guestbook $guestbook):bool {
+    public function clearBans(User $user, Guestbook $guestbook): bool
+    {
         return $guestbook->user_id === $user->id;
     }
 }

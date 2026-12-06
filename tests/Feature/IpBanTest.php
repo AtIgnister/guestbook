@@ -1,12 +1,12 @@
 <?php
 
-use App\Models\User;
-use App\Models\IpBan;
 use App\Models\Guestbook;
 use App\Models\GuestbookEntries;
 use App\Models\GuestbookEntryIp;
+use App\Models\IpBan;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use \Spatie\Permission\Models\Role;
+use Spatie\Permission\Models\Role;
 
 uses(RefreshDatabase::class);
 
@@ -17,7 +17,7 @@ beforeEach(function () {
 test('non admin can create a local ip ban', function () {
     $user = User::factory()->create();
     $guestbook = Guestbook::factory()->create([
-    'user_id' => $user->id,
+        'user_id' => $user->id,
     ]);
     $entry = GuestbookEntries::factory()->create([
         'guestbook_id' => $guestbook->id,
@@ -70,7 +70,7 @@ test('authorized user can delete an ip ban', function () {
     $user = User::factory()->create();
 
     $guestbook = Guestbook::factory()->create([
-        'user_id' => $user->id
+        'user_id' => $user->id,
     ]);
 
     $entryIp = GuestbookEntryIp::factory()->create();
@@ -78,7 +78,7 @@ test('authorized user can delete an ip ban', function () {
     $ipBan = IpBan::factory()->create([
         'guestbook_entry_ip_id' => $entryIp->id,
         'guestbook_id' => $guestbook->id,
-        'is_global' => false
+        'is_global' => false,
     ]);
 
     $this->actingAs($user)
@@ -115,7 +115,7 @@ test('admin can clear global ip bans', function () {
 test('user can clear local ip bans', function () {
     $user = User::factory()->create();
     $guestbook = Guestbook::factory()->create([
-        'user_id' => $user->id
+        'user_id' => $user->id,
     ]);
 
     $entry = GuestbookEntries::factory()->create([
@@ -137,7 +137,3 @@ test('user can clear local ip bans', function () {
 
     $this->assertDatabaseCount('ip_bans', 0);
 });
-
-
-
-

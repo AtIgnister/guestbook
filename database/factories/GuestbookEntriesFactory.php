@@ -3,10 +3,11 @@
 namespace Database\Factories;
 
 use App\Models\Guestbook;
+use App\Models\GuestbookEntries;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\GuestbookEntries>
+ * @extends Factory<GuestbookEntries>
  */
 class GuestbookEntriesFactory extends Factory
 {

@@ -7,7 +7,8 @@ use Illuminate\Support\Str;
 
 class AudioCaptchaController extends Controller
 {
-    public function audio(string $id){
+    public function audio(string $id)
+    {
         if (! Str::isUuid($id)) {
             abort(404);
         }
@@ -21,9 +22,9 @@ class AudioCaptchaController extends Controller
         return response()->file(
             Storage::disk('public')->path($path),
             [
-                'Content-Type'  => 'audio/mpeg',
+                'Content-Type' => 'audio/mpeg',
                 'Cache-Control' => 'no-store, no-cache, must-revalidate',
-                'Pragma'        => 'no-cache',
+                'Pragma' => 'no-cache',
             ]
         );
     }

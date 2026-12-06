@@ -1,9 +1,9 @@
 <?php
 
 use App\Actions\Fortify\CreateNewUser;
-use Symfony\Component\HttpKernel\Exception\HttpException;
 use App\Models\Invite;
 use App\Models\User;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 test('user without invite cannot register', function () {
     try {

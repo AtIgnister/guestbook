@@ -12,7 +12,7 @@ class PrivacyPolicyController extends Controller
      */
     public function index()
     {
-        if(!PrivacyPolicy::getCurrent()) {
+        if (! PrivacyPolicy::getCurrent()) {
             abort(404);
         }
 
@@ -21,8 +21,9 @@ class PrivacyPolicyController extends Controller
         ]);
     }
 
-    public function list() {
-        if(!PrivacyPolicy::getCurrent()) {
+    public function list()
+    {
+        if (! PrivacyPolicy::getCurrent()) {
             abort(404);
         }
 
@@ -39,21 +40,23 @@ class PrivacyPolicyController extends Controller
         return view('legal.createPrivacyPolicy');
     }
 
-    public function publish(PrivacyPolicy $privacyPolicy) {
+    public function publish(PrivacyPolicy $privacyPolicy)
+    {
         $privacyPolicy->publish();
 
         return redirect()
-        ->route('privacy-policy.editAllDrafts')
-        ->with('success', 'Policy published successfully.');
+            ->route('privacy-policy.editAllDrafts')
+            ->with('success', 'Policy published successfully.');
     }
 
-    public function toggleVisibility(PrivacyPolicy $privacyPolicy) {
-        $privacyPolicy->visible = !$privacyPolicy->visible;
+    public function toggleVisibility(PrivacyPolicy $privacyPolicy)
+    {
+        $privacyPolicy->visible = ! $privacyPolicy->visible;
         $privacyPolicy->save();
 
         return redirect()
-        ->route('privacy-policy.editAllPublished')
-        ->with('success', 'Visibility changed successfully.');
+            ->route('privacy-policy.editAllPublished')
+            ->with('success', 'Visibility changed successfully.');
     }
 
     /**
@@ -65,12 +68,12 @@ class PrivacyPolicyController extends Controller
             'content' => 'required|max:20000',
             'change_summary' => 'required|max:2000',
         ]);
-        
+
         PrivacyPolicy::create(
             $validated
         );
 
-        return redirect()->route('privacy-policy.editAllDrafts')->with('success','Policy draft created successfully.');
+        return redirect()->route('privacy-policy.editAllDrafts')->with('success', 'Policy draft created successfully.');
     }
 
     /**
@@ -78,7 +81,7 @@ class PrivacyPolicyController extends Controller
      */
     public function show(PrivacyPolicy $privacyPolicy)
     {
-        if(!$privacyPolicy->visible) {
+        if (! $privacyPolicy->visible) {
             return view('legal.policyHidden', compact('privacyPolicy'));
         }
 
@@ -90,17 +93,19 @@ class PrivacyPolicyController extends Controller
     /**
      * Display view of all drafts
      */
-    public function editAllDrafts() {
+    public function editAllDrafts()
+    {
         return view('legal.editAll', [
-            "privacyPolicies" => PrivacyPolicy::getDrafts(),
-            "enableDraftView" => true
+            'privacyPolicies' => PrivacyPolicy::getDrafts(),
+            'enableDraftView' => true,
         ]);
     }
 
-    public function editAllPublished() {
+    public function editAllPublished()
+    {
         return view('legal.editAll', [
-            "privacyPolicies" => PrivacyPolicy::getPublished(),
-            "enableDraftView" => false
+            'privacyPolicies' => PrivacyPolicy::getPublished(),
+            'enableDraftView' => false,
         ]);
     }
 
@@ -117,8 +122,8 @@ class PrivacyPolicyController extends Controller
      */
     public function update(Request $request, PrivacyPolicy $privacyPolicy)
     {
-        if($privacyPolicy->published_at) {
-            return redirect()->route('privacy-policy.editAllDrafts')->with('failure',"Don't try to update already published policies. I'm not even sure how you managed to get here.");
+        if ($privacyPolicy->published_at) {
+            return redirect()->route('privacy-policy.editAllDrafts')->with('failure', "Don't try to update already published policies. I'm not even sure how you managed to get here.");
         }
 
         $validated = $request->validate([
@@ -128,7 +133,7 @@ class PrivacyPolicyController extends Controller
 
         $privacyPolicy->update($validated);
 
-        return redirect()->route('privacy-policy.editAllDrafts')->with('success','Policy draft updated successfully.');
+        return redirect()->route('privacy-policy.editAllDrafts')->with('success', 'Policy draft updated successfully.');
     }
 
     /**
@@ -136,11 +141,12 @@ class PrivacyPolicyController extends Controller
      */
     public function destroy(PrivacyPolicy $privacyPolicy)
     {
-        if($privacyPolicy->published_at) {
-            return redirect()->route('privacy-policy.editAllDrafts')->with('failure',"Don't try to delete already published policies. I'm not even sure how you managed to get here.");
+        if ($privacyPolicy->published_at) {
+            return redirect()->route('privacy-policy.editAllDrafts')->with('failure', "Don't try to delete already published policies. I'm not even sure how you managed to get here.");
         }
 
         $privacyPolicy->delete();
-        return redirect()->route('privacy-policy.editAllDrafts')->with('success','Policy draft deleted successfully.');
+
+        return redirect()->route('privacy-policy.editAllDrafts')->with('success', 'Policy draft deleted successfully.');
     }
 }

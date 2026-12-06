@@ -2,10 +2,10 @@
 
 namespace App\Http\Middleware;
 
+use App\Helpers\IpHelper;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
-use App\Helpers\IpHelper;
 
 /**
  * Middleware to check if the request is coming from a banned IP address, or trying to access a guestbook that has banned the IP address.
@@ -16,7 +16,7 @@ class BanCheck
     /**
      * Handle an incoming request.
      *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next, ?string $guestbookParam = null): Response
     {
@@ -24,7 +24,7 @@ class BanCheck
             ? $request->route($guestbookParam)
             : null;
 
-        if(IpHelper::isBanned($request, $guestbook)) {
+        if (IpHelper::isBanned($request, $guestbook)) {
             abort(403);
         }
 

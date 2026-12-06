@@ -1,11 +1,13 @@
 <?php
+
 namespace App\Helpers;
 
 use App\Models\Guestbook;
 use App\Models\IpBan;
 use Illuminate\Http\Request;
 
-class IpHelper {
+class IpHelper
+{
     public static function ipHash(string $ip): string
     {
         return hash_hmac(
@@ -15,7 +17,8 @@ class IpHelper {
         );
     }
 
-    public static function isBanned(Request $request, ?Guestbook $guestbook): bool {
+    public static function isBanned(Request $request, ?Guestbook $guestbook): bool
+    {
         $ipHash = self::ipHash($request->ip());
 
         return IpBan::query()
@@ -32,7 +35,8 @@ class IpHelper {
             ->exists();
     }
 
-    public static function isBannedByIpHash($ipHash, $guestbook) {
+    public static function isBannedByIpHash($ipHash, $guestbook)
+    {
         return IpBan::query()
             ->whereHas('guestbookEntryIp', function ($query) use ($ipHash) {
                 $query->where('ip_hash', $ipHash);

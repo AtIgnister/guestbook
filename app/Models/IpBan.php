@@ -3,8 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class IpBan extends Model
@@ -26,6 +26,7 @@ class IpBan extends Model
     {
         return $this->belongsTo(GuestbookEntryIp::class);
     }
+
     public function guestbook(): BelongsTo
     {
         return $this->belongsTo(Guestbook::class);

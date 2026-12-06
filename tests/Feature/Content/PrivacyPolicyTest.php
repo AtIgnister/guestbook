@@ -2,11 +2,11 @@
 
 use App\Models\PrivacyPolicy;
 
-function createPrivacyPolicy(string $content = "This is a test privacy policy.", string $changeSummary = "Initial draft."): PrivacyPolicy
+function createPrivacyPolicy(string $content = 'This is a test privacy policy.', string $changeSummary = 'Initial draft.'): PrivacyPolicy
 {
     return PrivacyPolicy::create([
-        "content" => $content,
-        "change_summary" => $changeSummary
+        'content' => $content,
+        'change_summary' => $changeSummary,
     ]);
 }
 
@@ -53,8 +53,8 @@ test('privacy policy list page is displayed with one entry', function () {
 });
 
 test('privacy policy list page is displayed with multiple entries', function () {
-    createPrivacyPolicy("Privacy policy 1", "Change 1")->publish();
-    createPrivacyPolicy("Privacy policy 2", "Change 2")->publish();
+    createPrivacyPolicy('Privacy policy 1', 'Change 1')->publish();
+    createPrivacyPolicy('Privacy policy 2', 'Change 2')->publish();
     $this->get(route('privacy-policy.list'))->assertOk();
 });
 

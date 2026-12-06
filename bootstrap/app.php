@@ -19,7 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'BanCheck' => BanCheck::class,
             'UserBanCheck' => UserBanCheck::class,
-            'ValidateAdmin' =>ValidateAdmin::class,
+            'ValidateAdmin' => ValidateAdmin::class,
         ]);
     })
     // This is a big, stupid hack. TODO: fix this and make entry creation a proper API route
@@ -30,14 +30,14 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withMiddleware(function (Middleware $middleware) {
-    $middleware->trustProxies(
-        at: '*',
-        headers: Request::HEADER_X_FORWARDED_FOR
-            | Request::HEADER_X_FORWARDED_HOST
-            | Request::HEADER_X_FORWARDED_PORT
-            | Request::HEADER_X_FORWARDED_PROTO
-    );
-})
-->withExceptions(function (Exceptions $exceptions): void {
-    //
-})->create();
+        $middleware->trustProxies(
+            at: '*',
+            headers: Request::HEADER_X_FORWARDED_FOR
+                | Request::HEADER_X_FORWARDED_HOST
+                | Request::HEADER_X_FORWARDED_PORT
+                | Request::HEADER_X_FORWARDED_PROTO
+        );
+    })
+    ->withExceptions(function (Exceptions $exceptions): void {
+        //
+    })->create();

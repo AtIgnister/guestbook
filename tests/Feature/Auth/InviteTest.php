@@ -1,5 +1,9 @@
 <?php
 
+use App\Models\Invite;
+use Illuminate\Notifications\Channels\MailChannel;
+
+
 function inviteData(array $overrides = []): array
 {
     return array_merge([
@@ -19,12 +23,11 @@ test('confirm invite screen can be rendered', function () {
 
 test('only admins may create invites', function (string $role, bool $allowed) {
     $user = userWithRole($role);
-
-    expect($user->can('create', \App\Models\Invite::class))
+    expect($user->can('create', Invite::class))
         ->toBe($allowed);
 })->with([
     'admin' => ['admin', true],
-    'user' => ['user', false]
+    'user' => ['user', false],
 ]);
 
 test('invite can be sent', function () {
@@ -65,7 +68,7 @@ test('invite cannot be sent if email is already registered', function () {
 test('invite cannot be sent if user is not admin', function () {
     $user = userWithRole('user');
 
-    expect($user->can('create', \App\Models\Invite::class))
+    expect($user->can('create', Invite::class))
         ->toBeFalse();
 
     $response = $this->actingAs($user)
@@ -84,9 +87,6 @@ test('invite cannot be sent if user is not authenticated', function () {
     $response->assertRedirect(route('login'));
 });
 
-
-use Illuminate\Notifications\Channels\MailChannel;
-
 it('does not create a new invite if sending the notification fails', function () {
     $user = userWithRole('admin');
 
@@ -96,7 +96,6 @@ it('does not create a new invite if sending the notification fails', function ()
     $mailChannel->shouldReceive('send')
         ->once()
         ->andThrow(new RuntimeException('SMTP server unavailable'));
-
 
     $this->app->instance(MailChannel::class, $mailChannel);
     $response = $this->actingAs($user)->post(route('admin.invite.create'), inviteData());

@@ -1,8 +1,9 @@
 <?php
+
 namespace App\Models\Concerns;
 
-use Illuminate\Database\Eloquent\Builder;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 
 trait VisibilityRestriction
 {
@@ -17,7 +18,7 @@ trait VisibilityRestriction
         }
 
         return $query->where(
-            $this->getTable() . '.user_id',
+            $this->getTable().'.user_id',
             $user->id
         );
     }

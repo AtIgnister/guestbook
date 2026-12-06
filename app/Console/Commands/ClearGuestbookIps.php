@@ -2,8 +2,8 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use App\Models\GuestbookEntryIp;
+use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 
 class ClearGuestbookIps extends Command

@@ -3,13 +3,15 @@
 namespace App\Http\Controllers\Export;
 
 use App\Helpers\GuestbookExportHelper;
+use App\Http\Controllers\Controller;
 use App\Models\Guestbook;
 use Illuminate\Http\Request;
 use ZipArchive;
 
-
-class ExportGuestbookCSVController extends \App\Http\Controllers\Controller {
-    private function sanitize($value) {
+class ExportGuestbookCSVController extends Controller
+{
+    private function sanitize($value)
+    {
         return is_null($value) ? '' : preg_replace("/[\r\n]+/", ' ', $value);
     }
 
@@ -19,7 +21,7 @@ class ExportGuestbookCSVController extends \App\Http\Controllers\Controller {
 
         // Create temp file for ZIP
         $zipFileName = tempnam(sys_get_temp_dir(), 'guestbook.zip');
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
         if ($zip->open($zipFileName, ZipArchive::CREATE) !== true) {
             throw new \RuntimeException('Failed to create ZIP file.');
         }
@@ -31,13 +33,14 @@ class ExportGuestbookCSVController extends \App\Http\Controllers\Controller {
         return response()->download($zipFileName, 'guestbook.zip')->deleteFileAfterSend(true);
     }
 
-    private function writeGuestbook($zip, $data) {
-        $headerRowsForGuestbook = ["GuestbookID", "GuestbookName", "AuthorName", "GuestbookStyle", "GuestbookDescription"];
+    private function writeGuestbook($zip, $data)
+    {
+        $headerRowsForGuestbook = ['GuestbookID', 'GuestbookName', 'AuthorName', 'GuestbookStyle', 'GuestbookDescription'];
 
         // Write guestbook header
         $guestbookCsv = fopen('php://temp', 'r+');
-        fwrite($guestbookCsv, "\xEF\xBB\xBF");  
-        fputcsv($guestbookCsv, $headerRowsForGuestbook, ",", '"');
+        fwrite($guestbookCsv, "\xEF\xBB\xBF");
+        fputcsv($guestbookCsv, $headerRowsForGuestbook, ',', '"');
 
         // Write guestbook rows
         foreach ($data['guestbooks'] as $guestbookData) {
@@ -46,7 +49,7 @@ class ExportGuestbookCSVController extends \App\Http\Controllers\Controller {
                 $this->sanitize($guestbookData['name']),
                 $this->sanitize($guestbookData['author_name']),
                 $this->sanitize($guestbookData['style']),
-                $this->sanitize($guestbookData['description'])
+                $this->sanitize($guestbookData['description']),
             ]);
         }
         rewind($guestbookCsv);
@@ -56,13 +59,14 @@ class ExportGuestbookCSVController extends \App\Http\Controllers\Controller {
         return $zip;
     }
 
-    private function writeEntries($zip, $data) {
-        $headerRowsForEntry = ["EntryID", "AuthorName", "Comment", "Website", "GuestbookID", "CreatedAt", "UpdatedAt", "Approved", "ParentID"];
+    private function writeEntries($zip, $data)
+    {
+        $headerRowsForEntry = ['EntryID', 'AuthorName', 'Comment', 'Website', 'GuestbookID', 'CreatedAt', 'UpdatedAt', 'Approved', 'ParentID'];
 
         $entriesCsv = fopen('php://temp', 'r+');
-        fwrite($entriesCsv, "\xEF\xBB\xBF");  
+        fwrite($entriesCsv, "\xEF\xBB\xBF");
         // Write entries header
-        fputcsv($entriesCsv, $headerRowsForEntry, ",", '"');
+        fputcsv($entriesCsv, $headerRowsForEntry, ',', '"');
 
         // Write entries
         foreach ($data['guestbooks'] as $guestbookData) {
@@ -76,7 +80,7 @@ class ExportGuestbookCSVController extends \App\Http\Controllers\Controller {
                     $this->sanitize($entry['created_at']),
                     $this->sanitize($entry['updated_at']),
                     $this->sanitize($entry['approved']),
-                    $this->sanitize($entry['parent_entry_id'] ?? 'null')
+                    $this->sanitize($entry['parent_entry_id'] ?? 'null'),
                 ]);
             }
         }

@@ -60,6 +60,10 @@
         }
     </style>
     <h1>My very cool guestbook</h1>
+    <div class="captcha-container">
+        <div class="captcha-display" id="captcha-display"></div>
+        <input type="text">
+    </div>
     <div class="guestbook-entries"></div>
 
     <script>
@@ -77,12 +81,41 @@
                 }
 
                 const json = await response.json();
-                console.log(json);
                 return json;
             } catch (error) {
                 console.error(error.message);
                 return null;
             }
+        }
+
+        async function fetchImageCaptcha() {
+            const response = await fetch("http://localhost:8000/captcha/api/default");
+            const data = await response.json();
+            localStorage.setItem("key", data.key)
+            localStorage.setItem("guestbooks-captcha-src", data.img);
+        }
+
+        async function fetchAudioCaptcha() {
+            const result = await fetchFromApi("audio-captcha/generate");
+            console.log(result);
+            localStorage.setItem("guestbooks-captcha-key", result.token);
+            localStorage.setItem("guestbooks-captcha-src", result.mp3Link);
+        }
+
+        //TODO
+        async function renderCaptcha() {
+
+        }
+
+        function switchCaptchaType() {
+            const type = localStorage.getItem("guestbooks-captcha-type");
+            if(type == "img") {
+                type = "mp3";
+            } else {
+                type = "img";
+            }
+
+            localStorage.setItem("guestbooks-captcha-type", type);
         }
 
         async function displayEntries(entries, target, verb = "wrote...") {

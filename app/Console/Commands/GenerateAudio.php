@@ -25,12 +25,14 @@ class GenerateAudio extends Command
             echo $buffer;
         });
 
-        if (!$process->isSuccessful()) {
+        if (! $process->isSuccessful()) {
             $this->error('gen.py failed!');
+
             return 1; // exit code 1 for failure
         }
 
         $this->info('Audio generation complete!');
+
         return 0;
     }
 }

@@ -3,10 +3,11 @@
 namespace Database\Factories;
 
 use App\Models\GuestbookEntries;
+use App\Models\GuestbookEntryIp;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\GuestbookEntryIp>
+ * @extends Factory<GuestbookEntryIp>
  */
 class GuestbookEntryIpFactory extends Factory
 {
@@ -15,11 +16,11 @@ class GuestbookEntryIpFactory extends Factory
      *
      * @return array<string, mixed>
      */
-    public function definition(){
+    public function definition()
+    {
         return [
             'guestbook_entries_id' => GuestbookEntries::factory(),
             'ip_hash' => hash('sha256', $this->faker->ipv4()),
         ];
     }
-
 }

@@ -7,21 +7,20 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Guestbook>
+ * @extends Factory<Guestbook>
  */
 class GuestbookFactory extends Factory
 {
-    
     /**
      * Define the model's default state.
      *
      * @return array<string, mixed>
      */
-    public function definition(){
+    public function definition()
+    {
         return [
             'name' => $this->faker->name(),
             'user_id' => User::factory(),
         ];
     }
-
 }

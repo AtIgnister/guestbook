@@ -4,11 +4,10 @@ namespace App\Policies;
 
 use App\Models\Invite;
 use App\Models\User;
-use App\Models\UserBan;
 
 class InvitePolicy
 {
-     /**
+    /**
      * Determine whether the user can view any models.
      */
     public function viewAny(User $user): bool
@@ -21,11 +20,11 @@ class InvitePolicy
      */
     public function view(User $user, Invite $model): bool
     {
-        if($user->userBan()->exists()) {
+        if ($user->userBan()->exists()) {
             return false;
         }
 
-        if($user->hasRole("admin")) {
+        if ($user->hasRole('admin')) {
             return true;
         }
 
@@ -37,11 +36,11 @@ class InvitePolicy
      */
     public function create(User $user): bool
     {
-        if($user->userBan()->exists()) {
+        if ($user->userBan()->exists()) {
             return false;
         }
 
-        return $user->hasRole("admin");
+        return $user->hasRole('admin');
     }
 
     /**

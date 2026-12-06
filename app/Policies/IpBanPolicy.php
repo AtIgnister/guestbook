@@ -2,16 +2,15 @@
 
 namespace App\Policies;
 
-use App\Models\GuestbookEntries;
-use App\Models\User;
 use App\Models\IpBan;
+use App\Models\User;
 
 class IpBanPolicy
 {
     /**
      * Determine whether the user can create models.
      */
-    public function create(User $user, IpBan $ipBan = null): bool
+    public function create(User $user, ?IpBan $ipBan = null): bool
     {
         // Admins can always create
         if ($user->hasRole('admin')) {
@@ -29,8 +28,8 @@ class IpBanPolicy
      */
     public function update(User $user, IpBan $ipBan): bool
     {
-        if($ipBan->is_global) {
-            return $user->hasRole("admin");
+        if ($ipBan->is_global) {
+            return $user->hasRole('admin');
         }
 
         return true;
@@ -41,12 +40,11 @@ class IpBanPolicy
      */
     public function delete(User $user, IpBan $ipBan): bool
     {
-        if($ipBan->is_global) {
-            return $user->hasRole("admin");
+        if ($ipBan->is_global) {
+            return $user->hasRole('admin');
         }
 
         return $ipBan->guestbook
             && $user->id === $ipBan->guestbook->user_id;
     }
-
 }

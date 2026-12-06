@@ -9,9 +9,9 @@ class FeedController extends Controller
     public function show(Guestbook $guestbook)
     {
         $entries = $guestbook->entries()
-                ->where('is_reply', false)
-                ->latest('posted_at')
-                ->get();
+            ->where('is_reply', false)
+            ->latest('posted_at')
+            ->get();
 
         $updated = optional($entries->first())->updated_at?->toAtomString();
 
@@ -19,7 +19,7 @@ class FeedController extends Controller
             ->view('guestbooks.feed', [
                 'guestbook' => $guestbook,
                 'entries' => $entries,
-                'updated' => $updated
+                'updated' => $updated,
             ])
             ->header('Content-Type', 'application/atom+xml');
     }

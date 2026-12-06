@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::table('guestbook_entries', function (Blueprint $table) {
             $table->longText('rendered_comment')
-            ->nullable(true);
+                ->nullable(true);
         });
 
     }

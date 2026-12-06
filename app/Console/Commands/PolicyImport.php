@@ -2,8 +2,8 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use App\Models\PrivacyPolicy;
+use Illuminate\Console\Command;
 
 class PolicyImport extends Command
 {
@@ -26,11 +26,12 @@ class PolicyImport extends Command
      */
     public function handle()
     {
-        $policy = $this->argument('policy') 
-            ??  'default';
+        $policy = $this->argument('policy')
+            ?? 'default';
 
         if (! view()->exists($policy)) {
             $this->error("Policy template '{$policy}' does not exist.");
+
             return self::FAILURE;
         }
 
@@ -42,6 +43,7 @@ class PolicyImport extends Command
         ]);
 
         $this->info('Policy imported successfully.');
+
         return self::SUCCESS;
     }
 }

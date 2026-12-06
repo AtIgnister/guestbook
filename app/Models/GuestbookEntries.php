@@ -2,31 +2,34 @@
 
 namespace App\Models;
 
+use App\Helpers\IpHelper;
+use App\Models\Concerns\Searchable;
+use App\Models\Concerns\VisibilityRestriction;
+use App\Renderers\MDSandboxRenderer;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
-use App\Models\Concerns\VisibilityRestriction;
-use App\Models\Concerns\Searchable;
-use App\Helpers\IpHelper;
-use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Support\Facades\Request;
 
 class GuestbookEntries extends Model
 {
-    use HasUuids, VisibilityRestriction, Searchable, HasFactory;
-    protected $fillable = [ 
-        "guestbook_id",
-        "name",
-        "website",
-        "comment",
-        "approved",
-        "posted_at",
-        "is_reply",
-        "parent_entry_id"
+    use HasFactory, HasUuids, Searchable, VisibilityRestriction;
+
+    protected $fillable = [
+        'guestbook_id',
+        'name',
+        'website',
+        'comment',
+        'approved',
+        'posted_at',
+        'is_reply',
+        'parent_entry_id',
     ];
+
     protected array $searchable = [
         'name',
         'website',
@@ -38,11 +41,13 @@ class GuestbookEntries extends Model
         'is_reply' => 'boolean',
     ];
 
-    public function guestbook(): BelongsTo {
+    public function guestbook(): BelongsTo
+    {
         return $this->belongsTo(Guestbook::class);
     }
 
-    public static function booted() {
+    public static function booted()
+    {
         static::created(function (GuestbookEntries $entry) {
             $entry->ip()->create([
                 'ip_hash' => IpHelper::ipHash(Request::ip()),
@@ -50,7 +55,7 @@ class GuestbookEntries extends Model
         });
 
         static::creating(function (GuestbookEntries $entry) {
-            if (!isset($entry->posted_at) || !optional(auth()->user())->can('update', $entry->guestbook)) {
+            if (! isset($entry->posted_at) || ! optional(auth()->user())->can('update', $entry->guestbook)) {
                 $entry->posted_at = now();
             }
         });
@@ -58,44 +63,49 @@ class GuestbookEntries extends Model
         static::saving(function (GuestbookEntries $entry) {
             if ($entry->comment === null) {
                 $entry->rendered_comment = null;
+
                 return;
             }
 
             $options = config('markdown.commonmark_options');
-            $renderer = new \App\Renderers\MDSandboxRenderer($options);
+            $renderer = new MDSandboxRenderer($options);
 
             $entry->rendered_comment = $renderer->convertToHtml($entry->comment);
         });
-
 
         static::deleting(function (GuestbookEntries $entry) {
             $entry->replies()->delete();
         });
     }
 
-    public function getIsApprovedLabel() {
+    public function getIsApprovedLabel()
+    {
         return $this->guestbook->requires_approval
             ? ($this->approved ? 'Yes' : 'No')
             : '-';
     }
 
-    public function isApproved(): bool { 
+    public function isApproved(): bool
+    {
         return $this->guestbook->requires_approval
         ? ($this->approved ? true : false)
         : true;
     }
-    public function entryUserIsBanned() {
-        if(Auth::user()->hasRole('admin')) {
+
+    public function entryUserIsBanned()
+    {
+        if (Auth::user()->hasRole('admin')) {
             return IpHelper::isBannedByIpHash($this->ip->ip_hash, null);
         }
 
         $guestbook = $this->guestbook;
+
         return IpHelper::isBannedByIpHash($this->ip->ip_hash, $guestbook);
     }
 
     public function getIpBan()
     {
-        if (!$this->ip) {
+        if (! $this->ip) {
             return null;
         }
 
@@ -107,9 +117,9 @@ class GuestbookEntries extends Model
                 $query->where('is_global', true)
                     ->orWhere('guestbook_id', $this->guestbook_id);
             })
-        ->first();
+            ->first();
     }
-    
+
     public function ip()
     {
         return $this->hasOne(GuestbookEntryIp::class);
@@ -117,8 +127,7 @@ class GuestbookEntries extends Model
 
     public function scopeOwnedBy($query, $user)
     {
-        return $query->whereHas('guestbook', fn ($q) =>
-            $q->whereBelongsTo($user)
+        return $query->whereHas('guestbook', fn ($q) => $q->whereBelongsTo($user)
         );
     }
 
@@ -133,25 +142,28 @@ class GuestbookEntries extends Model
             ->orderBy('created_at');
     }
 
-    public function getPreviousReply() {
+    public function getPreviousReply()
+    {
         return $this::where('parent_entry_id', $this->parent_entry_id)
             ->where('created_at', '<', $this->created_at)
             ->latest('created_at')
             ->first();
     }
 
-    public function getNextReply() {
+    public function getNextReply()
+    {
         return $this::where('parent_entry_id', $this->parent_entry_id)
             ->where('created_at', '>', $this->created_at)
             ->oldest('created_at')
             ->first();
     }
 
-    private function renderComment() {
+    private function renderComment()
+    {
         $options = config('markdown.commonmark_options');
-        $renderer = new \App\Renderers\MDSandboxRenderer($options);
+        $renderer = new MDSandboxRenderer($options);
 
-        return (String)$renderer->convertToHtml($this->comment);
+        return (string) $renderer->convertToHtml($this->comment);
     }
 
     protected function renderedComment(): Attribute

@@ -15,8 +15,7 @@ beforeEach(function () {
         'confirmPassword' => true,
     ]);
 });
-*/
-
+ */
 test('two factor settings page can be rendered', function () {
     $user = User::factory()->withoutTwoFactor()->create();
 
@@ -48,8 +47,7 @@ test('two factor settings page returns forbidden response when two factor is dis
 
     $response->assertForbidden();
 });
-*/
-
+ */
 test('two factor authentication disabled when confirmation abandoned between requests', function () {
     $user = User::factory()->create();
 

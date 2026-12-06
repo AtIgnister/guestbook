@@ -2,15 +2,17 @@
 
 namespace App\Livewire\Settings;
 
-use Livewire\Component;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Component;
 
 class TwoFactor extends Component
 {
     public bool $twoFactorEnabled = false;
+
     public ?string $secret = null;
 
-    public function mount(){
+    public function mount()
+    {
         $user = Auth::user();
 
         // Clean up old 2FA secrets if created > 5 minutes ago
@@ -28,7 +30,6 @@ class TwoFactor extends Component
         $this->twoFactorEnabled = (bool) $user->two_factor_confirmed_at;
         $this->secret = $user->twoFactorSecretPlain();
     }
-
 
     public function render()
     {
