@@ -416,3 +416,83 @@ test('guest cannot delete guestbook entry', function() {
         'approved' => $entry->approved,
     ]);
 });
+
+test('user cannot delete entries in guestbooks they do not own', function() {
+    $user = userWithRole('user');
+    $this->actingAs($user);
+    $guestbook = standaloneGuestbook();
+
+    $entries = autoCreateGuestbookEntries($guestbook, 3);
+    $entry = $entries[1];
+
+    $this->delete(route("entries.destroy", $entry))
+        ->assertForbidden();
+
+    $this->assertDatabaseHas('guestbook_entries', [
+        'guestbook_id' => $entry->guestbook->id,
+        'name' => $entry->name,
+        'comment' => $entry->comment,
+        'website' => $entry->website,
+        'approved' => $entry->approved,
+    ]);
+});
+
+test('guest cannot approve entries', function() {
+    $guestbook = standaloneGuestbook();
+
+    $entries = autoCreateGuestbookEntries($guestbook, 3, ['approved' => false]);
+    $entry = $entries[1];
+
+    $this->post(route("entries.approve", $entry))
+        ->assertRedirectToRoute("login");
+
+    $this->assertDatabaseHas('guestbook_entries', [
+        'guestbook_id' => $entry->guestbook->id,
+        'name' => $entry->name,
+        'comment' => $entry->comment,
+        'website' => $entry->website,
+        'approved' => false,
+    ]);        
+});
+
+test('guestbook owner can approve entries', function() {
+    $user = userWithRole('user');
+    $this->actingAs($user);
+
+    $guestbook = createGuestbook($user);
+
+    $entries = autoCreateGuestbookEntries($guestbook, 3, ['approved' => false]);
+    $entry = $entries[1];
+
+    $this->post(route("entries.approve", $entry))
+        ->assertRedirectBack();
+
+    $this->assertDatabaseHas('guestbook_entries', [
+        'guestbook_id' => $entry->guestbook->id,
+        'name' => $entry->name,
+        'comment' => $entry->comment,
+        'website' => $entry->website,
+        'approved' => true,
+    ]);      
+});
+
+test('user cannot approve entries in guestbook they do not own', function() {
+    $user = userWithRole('user');
+    $this->actingAs($user);
+
+    $guestbook = standaloneGuestbook();
+
+    $entries = autoCreateGuestbookEntries($guestbook, 3, ['approved' => false]);
+    $entry = $entries[1];
+
+    $this->post(route("entries.approve", $entry))
+        ->assertForbidden();
+
+    $this->assertDatabaseHas('guestbook_entries', [
+        'guestbook_id' => $entry->guestbook->id,
+        'name' => $entry->name,
+        'comment' => $entry->comment,
+        'website' => $entry->website,
+        'approved' => false,
+    ]);  
+});
