@@ -389,13 +389,7 @@ test('admin can delete guestbook entry', function() {
     $this->delete(route("entries.destroy", $entry))
         ->assertRedirectToRoute("home");
 
-    $this->assertDatabaseMissing('guestbook_entries', [
-        'guestbook_id' => $entry->guestbook->id,
-        'name' => $entry->name,
-        'comment' => $entry->comment,
-        'website' => $entry->website,
-        'approved' => $entry->approved,
-    ]);
+    $this->assertDatabaseMissing('guestbook_entries', entryAttributesArray($entry));
 });
 
 test('guest cannot delete guestbook entry', function() {
@@ -408,13 +402,7 @@ test('guest cannot delete guestbook entry', function() {
     $this->delete(route("entries.destroy", $entry))
         ->assertRedirectToRoute("login");
 
-    $this->assertDatabaseHas('guestbook_entries', [
-        'guestbook_id' => $entry->guestbook->id,
-        'name' => $entry->name,
-        'comment' => $entry->comment,
-        'website' => $entry->website,
-        'approved' => $entry->approved,
-    ]);
+    $this->assertDatabaseHas('guestbook_entries', entryAttributesArray($entry));
 });
 
 test('user cannot delete entries in guestbooks they do not own', function() {
@@ -428,13 +416,7 @@ test('user cannot delete entries in guestbooks they do not own', function() {
     $this->delete(route("entries.destroy", $entry))
         ->assertForbidden();
 
-    $this->assertDatabaseHas('guestbook_entries', [
-        'guestbook_id' => $entry->guestbook->id,
-        'name' => $entry->name,
-        'comment' => $entry->comment,
-        'website' => $entry->website,
-        'approved' => $entry->approved,
-    ]);
+    $this->assertDatabaseHas('guestbook_entries', entryAttributesArray($entry));   
 });
 
 test('guest cannot approve entries', function() {
@@ -446,13 +428,7 @@ test('guest cannot approve entries', function() {
     $this->post(route("entries.approve", $entry))
         ->assertRedirectToRoute("login");
 
-    $this->assertDatabaseHas('guestbook_entries', [
-        'guestbook_id' => $entry->guestbook->id,
-        'name' => $entry->name,
-        'comment' => $entry->comment,
-        'website' => $entry->website,
-        'approved' => false,
-    ]);        
+    $this->assertDatabaseHas('guestbook_entries', entryAttributesArray($entry, ['approved' => false]));      
 });
 
 test('guestbook owner can approve entries', function() {
@@ -467,13 +443,7 @@ test('guestbook owner can approve entries', function() {
     $this->post(route("entries.approve", $entry))
         ->assertRedirectBack();
 
-    $this->assertDatabaseHas('guestbook_entries', [
-        'guestbook_id' => $entry->guestbook->id,
-        'name' => $entry->name,
-        'comment' => $entry->comment,
-        'website' => $entry->website,
-        'approved' => true,
-    ]);      
+    $this->assertDatabaseHas('guestbook_entries', entryAttributesArray($entry, ['approved' => true]));    
 });
 
 test('user cannot approve entries in guestbook they do not own', function() {
@@ -488,11 +458,5 @@ test('user cannot approve entries in guestbook they do not own', function() {
     $this->post(route("entries.approve", $entry))
         ->assertForbidden();
 
-    $this->assertDatabaseHas('guestbook_entries', [
-        'guestbook_id' => $entry->guestbook->id,
-        'name' => $entry->name,
-        'comment' => $entry->comment,
-        'website' => $entry->website,
-        'approved' => false,
-    ]);  
+    $this->assertDatabaseHas('guestbook_entries', entryAttributesArray($entry, ['approved' => false]));  
 });

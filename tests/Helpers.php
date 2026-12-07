@@ -74,3 +74,13 @@ function sampleIP($seed = 1): GuestbookEntryIp
         '',
     ]);
 }
+
+function entryAttributesArray(GuestbookEntries $entry, array $modifiedFields = []) {
+    return array_merge([
+        'guestbook_id' => $entry->guestbook->id,
+        'name' => $entry->name,
+        'comment' => $entry->comment,
+        'website' => $entry->website,
+        'approved' => $entry->approved,
+    ], $modifiedFields);  
+};
