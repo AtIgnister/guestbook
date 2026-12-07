@@ -377,6 +377,27 @@ test('guestbook owner can delete guestbook entry', function() {
         ->assertSessionHas('status', 'Entry deleted');
 });
 
+test('admin can delete guestbook entry', function() {
+    $admin = userWithRole('admin');
+    $this->actingAs($admin);
+
+    $guestbook = standaloneGuestbook();
+
+    $entries = autoCreateGuestbookEntries($guestbook, 3);
+
+    $entry = $entries[1];
+    $this->delete(route("entries.destroy", $entry))
+        ->assertRedirectToRoute("home");
+
+    $this->assertDatabaseMissing('guestbook_entries', [
+        'guestbook_id' => $entry->guestbook->id,
+        'name' => $entry->name,
+        'comment' => $entry->comment,
+        'website' => $entry->website,
+        'approved' => $entry->approved,
+    ]);
+});
+
 test('guest cannot delete guestbook entry', function() {
     $user = userWithRole('user');
     $guestbook = createGuestbook($user);
