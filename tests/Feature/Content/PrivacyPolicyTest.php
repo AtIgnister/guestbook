@@ -61,11 +61,19 @@ test('privacy policy list page is displayed with one entry', function () {
 });
 
 test('privacy policy list page is displayed with multiple entries', function ($amount) {
+    $policies = [];    
     for ($i=0; $i < $amount; $i++) { 
-        createPrivacyPolicy()->publish();
+        $policies[] = createPrivacyPolicy()->publish();
     }
 
-    $this->get(route('privacy-policy.list'))->assertOk();
+    $response = $this->get(route('privacy-policy.list'))->assertOk();
+
+    foreach ($policies as $policy) {
+        $response->assertSee(
+            route('privacy-policy.show', $policy),
+            false
+    );
+    }
 })->with("entry amounts single page");
 
 test('privacy policy returns 404 if no current policy exists', function () {
@@ -200,6 +208,28 @@ test('admin can delete policy draft', function() {
     $this->delete(route('privacy-policy.destroy', ['privacyPolicy' => $policy]))->assertRedirectToRoute('privacy-policy.editAllDrafts');
 
     $this->assertDatabaseMissing('privacy_policies', [
+        'content' => $policyContent,
+        'change_summary' => $policySummary,
+    ]);
+});
+
+test('admin cannot delete published policy', function() {
+    $admin = userWithRole('admin');
+    $this->actingAs($admin);
+
+    $policy = createPrivacyPolicy()->publish();
+    $policyContent = $policy->content;
+    $policySummary = $policy->change_summary;
+
+    $this->assertDatabaseHas('privacy_policies', [
+        'content' => $policyContent,
+        'change_summary' => $policySummary,
+    ]);
+
+    $response = $this->delete(route('privacy-policy.destroy', ['privacyPolicy' => $policy]))->assertRedirectToRoute('privacy-policy.editAllDrafts');
+    $response->assertSessionHas('failure', "Don't try to delete already published policies. I'm not even sure how you managed to get here.");
+
+    $this->assertDatabaseHas('privacy_policies', [
         'content' => $policyContent,
         'change_summary' => $policySummary,
     ]);
