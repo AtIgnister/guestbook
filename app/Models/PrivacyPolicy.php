@@ -5,12 +5,14 @@ namespace App\Models;
 use App\Mail\PublishedPrivacyPolicyNotification;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Mail;
 
 class PrivacyPolicy extends Model
 {
     use HasUuids;
+    use HasFactory;
 
     protected $fillable = [
         'content',

@@ -2,13 +2,21 @@
 
 use App\Models\PrivacyPolicy;
 
-function createPrivacyPolicy(string $content = 'This is a test privacy policy.', string $changeSummary = 'Initial draft.'): PrivacyPolicy
+function createPrivacyPolicy(array $attributes = []): PrivacyPolicy
 {
-    return PrivacyPolicy::create([
-        'content' => $content,
-        'change_summary' => $changeSummary
-    ]);
+    return PrivacyPolicy::factory()->create($attributes);
 }
+
+function PrivacyPolicy(): Database\Factories\PrivacyPolicyFactory
+{
+    return PrivacyPolicy::factory();
+}
+
+dataset('entry amounts single page', [
+    1,
+    5,
+    10
+]);
 
 test('privacy policy page is displayed', function () {
     createPrivacyPolicy()->publish();
@@ -52,11 +60,13 @@ test('privacy policy list page is displayed with one entry', function () {
     $this->get(route('privacy-policy.list'))->assertOk();
 });
 
-test('privacy policy list page is displayed with multiple entries', function () {
-    createPrivacyPolicy('Privacy policy 1', 'Change 1')->publish();
-    createPrivacyPolicy('Privacy policy 2', 'Change 2')->publish();
+test('privacy policy list page is displayed with multiple entries', function ($amount) {
+    for ($i=0; $i < $amount; $i++) { 
+        createPrivacyPolicy()->publish();
+    }
+
     $this->get(route('privacy-policy.list'))->assertOk();
-});
+})->with("entry amounts single page");
 
 test('privacy policy returns 404 if no current policy exists', function () {
     $this->get(route('privacy-policy.index'))->assertNotFound();
@@ -69,13 +79,13 @@ test('privacy policy list returns 404 if no current policy exists', function () 
 test('admin can publish privacy policy', function() {
     $user = userWithRole('admin');
     $this->actingAs($user);
-    $policy = createPrivacyPolicy('Privacy policy 1', 'Change 1');
+    $policy = createPrivacyPolicy();
 
     $this->patch(route('privacy-policy.publish', $policy))->assertRedirectToRoute('privacy-policy.editAllDrafts');
 });
 
 test('guest cannot publish privacy policy', function() {
-    $policy = createPrivacyPolicy('Privacy policy 1', 'Change 1');
+    $policy = createPrivacyPolicy();
     $this->patch(route('privacy-policy.publish', $policy))->assertRedirectToRoute('login');
     $this->assertDatabaseHas($policy, ["is_draft" => true]);
     $this->assertDatabaseMissing($policy, ["is_draft" => false]);
@@ -84,7 +94,7 @@ test('guest cannot publish privacy policy', function() {
 test('logged in user cannot publish privacy policy', function() {
     $user = userWithRole('user');
     $this->actingAs($user);
-    $policy = createPrivacyPolicy('Privacy policy 1', 'Change 1');
+    $policy = createPrivacyPolicy();
     $this->patch(route('privacy-policy.publish', $policy))->assertRedirectToRoute('home');
     $this->assertDatabaseHas($policy, ["is_draft" => true]);
     $this->assertDatabaseMissing($policy, ["is_draft" => false]);
@@ -93,11 +103,7 @@ test('logged in user cannot publish privacy policy', function() {
 test('admin can toggle visibility', function() {
     $user = userWithRole('admin');
     $this->actingAs($user);
-    $policy = PrivacyPolicy::create([
-        'content' => 'Privacy policy 1',
-        'change_summary' => 'Change 1',
-        'visible' => 0
-    ]);
+    $policy = PrivacyPolicy()->hidden()->create();
 
     $this->assertDatabaseHas($policy, ["visible" => 0]);
 
@@ -110,12 +116,7 @@ test('admin can toggle visibility', function() {
 test('regular user cannot toggle visibility', function() {
     $user = userWithRole('user');
     $this->actingAs($user);
-
-    $policy = PrivacyPolicy::create([
-        'content' => 'Privacy policy 1',
-        'change_summary' => 'Change 1',
-        'visible' => 0
-    ]);
+    $policy = PrivacyPolicy()->hidden()->create();
 
     $this->assertDatabaseHas($policy, ["visible" => 0]);
 
@@ -126,11 +127,7 @@ test('regular user cannot toggle visibility', function() {
 });
 
 test('guest cannot toggle visibility', function() {
-    $policy = PrivacyPolicy::create([
-        'content' => 'Privacy policy 1',
-        'change_summary' => 'Change 1',
-        'visible' => 0
-    ]);
+    $policy = PrivacyPolicy()->hidden()->create();
 
     $this->assertDatabaseHas($policy, ["visible" => 0]);
 
@@ -138,4 +135,112 @@ test('guest cannot toggle visibility', function() {
 
     $this->assertDatabaseHas($policy, ["visible" => 0]);
     $this->assertDatabaseMissing($policy, ["visible" => 1]);
+});
+
+test('admin can create new policy draft', function() {
+    $admin = userWithRole('admin');
+    $this->actingAs($admin);
+
+    $response = $this->post(route('privacy-policy.store', [
+        'content' => 'example content',
+        'change_summary' => 'example summary'
+    ]))->assertRedirectToRoute('privacy-policy.editAllDrafts');
+
+    $response->assertSessionHas(
+        'success',
+        'Policy draft created successfully.'
+    );
+
+    $this->assertDatabaseHas('privacy_policies', [
+        'content' => 'example content',
+        'change_summary' => 'example summary'
+    ]);
+});
+
+test('logged in user cannot create new policy draft', function() {
+    $user = userWithRole('user');
+    $this->actingAs($user);
+
+    $this->post(route('privacy-policy.store', [
+        'content' => 'example content',
+        'change_summary' => 'example summary'
+    ]))->assertRedirectToRoute('home');
+
+    $this->assertDatabaseMissing('privacy_policies', [
+        'content' => 'example content',
+        'change_summary' => 'example summary'
+    ]);
+});
+
+test('guest cannot create new policy draft', function() {
+    $this->post(route('privacy-policy.store', [
+        'content' => 'example content',
+        'change_summary' => 'example summary'
+    ]))->assertRedirectToRoute('login');
+
+    $this->assertDatabaseMissing('privacy_policies', [
+        'content' => 'example content',
+        'change_summary' => 'example summary'
+    ]);
+});
+
+test('admin can delete policy draft', function() {
+    $admin = userWithRole('admin');
+    $this->actingAs($admin);
+
+    $policy = createPrivacyPolicy();
+    $policyContent = $policy->content;
+    $policySummary = $policy->change_summary;
+
+    $this->assertDatabaseHas('privacy_policies', [
+        'content' => $policyContent,
+        'change_summary' => $policySummary,
+    ]);
+
+    $this->delete(route('privacy-policy.destroy', ['privacyPolicy' => $policy]))->assertRedirectToRoute('privacy-policy.editAllDrafts');
+
+    $this->assertDatabaseMissing('privacy_policies', [
+        'content' => $policyContent,
+        'change_summary' => $policySummary,
+    ]);
+});
+
+test('logged in user cannot delete policy draft', function() {
+    $user = userWithRole('user');
+    $this->actingAs($user);
+
+    $policy = createPrivacyPolicy();
+    $policyContent = $policy->content;
+    $policySummary = $policy->change_summary;
+
+    $this->assertDatabaseHas('privacy_policies', [
+        'content' => $policyContent,
+        'change_summary' => $policySummary,
+    ]);
+
+    $this->delete(route('privacy-policy.destroy', ['privacyPolicy' => $policy]))->assertRedirectToRoute('home');
+
+    $this->assertDatabaseHas('privacy_policies', [
+        'content' => $policyContent,
+        'change_summary' => $policySummary,
+    ]);
+});
+
+test('guest cannot delete policy draft', function() {
+    $policy = createPrivacyPolicy();
+    $policyContent = $policy->content;
+    $policySummary = $policy->change_summary;
+
+    $this->assertDatabaseHas('privacy_policies', [
+        'content' => $policyContent,
+        'change_summary' => $policySummary,
+    ]);
+
+    $this->delete(route('privacy-policy.destroy', ['privacyPolicy' => $policy]))->assertRedirectToRoute('login');
+
+    $this->assertDatabaseHas('privacy_policies', [
+        'content' => $policyContent,
+        'change_summary' => $policySummary,
+    ]);
+
 });
