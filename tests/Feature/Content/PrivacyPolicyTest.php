@@ -6,7 +6,7 @@ function createPrivacyPolicy(string $content = 'This is a test privacy policy.',
 {
     return PrivacyPolicy::create([
         'content' => $content,
-        'change_summary' => $changeSummary,
+        'change_summary' => $changeSummary
     ]);
 }
 
@@ -88,4 +88,54 @@ test('logged in user cannot publish privacy policy', function() {
     $this->patch(route('privacy-policy.publish', $policy))->assertRedirectToRoute('home');
     $this->assertDatabaseHas($policy, ["is_draft" => true]);
     $this->assertDatabaseMissing($policy, ["is_draft" => false]);
+});
+
+test('admin can toggle visibility', function() {
+    $user = userWithRole('admin');
+    $this->actingAs($user);
+    $policy = PrivacyPolicy::create([
+        'content' => 'Privacy policy 1',
+        'change_summary' => 'Change 1',
+        'visible' => 0
+    ]);
+
+    $this->assertDatabaseHas($policy, ["visible" => 0]);
+
+    $this->patch(route('privacy-policy.toggleVisibility', $policy))->assertRedirectToRoute('privacy-policy.editAllPublished');
+
+    $this->assertDatabaseHas($policy, ["visible" => 1]);
+    $this->assertDatabaseMissing($policy, ["visible" => 0]);
+});
+
+test('regular user cannot toggle visibility', function() {
+    $user = userWithRole('user');
+    $this->actingAs($user);
+
+    $policy = PrivacyPolicy::create([
+        'content' => 'Privacy policy 1',
+        'change_summary' => 'Change 1',
+        'visible' => 0
+    ]);
+
+    $this->assertDatabaseHas($policy, ["visible" => 0]);
+
+    $this->patch(route('privacy-policy.toggleVisibility', $policy))->assertRedirectToRoute('home');
+
+    $this->assertDatabaseHas($policy, ["visible" => 0]);
+    $this->assertDatabaseMissing($policy, ["visible" => 1]);
+});
+
+test('guest cannot toggle visibility', function() {
+    $policy = PrivacyPolicy::create([
+        'content' => 'Privacy policy 1',
+        'change_summary' => 'Change 1',
+        'visible' => 0
+    ]);
+
+    $this->assertDatabaseHas($policy, ["visible" => 0]);
+
+    $this->patch(route('privacy-policy.toggleVisibility', $policy))->assertRedirectToRoute('login');
+
+    $this->assertDatabaseHas($policy, ["visible" => 0]);
+    $this->assertDatabaseMissing($policy, ["visible" => 1]);
 });
