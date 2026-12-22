@@ -22,7 +22,10 @@ test('can create admin user via command', function () {
 });
 
 test('admin user not created when unconfirmed', function () {
-    $this->artisan('admin:user:create', ['TestAdmin', 'admin@test.com'])
+        $this->artisan('admin:user:create', [
+            'name' => 'TestAdmin',
+            'email' => 'admin@test.com',
+        ])
         ->expectsQuestion('Password', 'TestPassword')
         ->expectsConfirmation('Create admin user?', 'no')
         ->assertExitCode(Command::FAILURE);
