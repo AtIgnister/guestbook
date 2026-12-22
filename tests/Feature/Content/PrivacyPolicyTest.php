@@ -65,3 +65,27 @@ test('privacy policy returns 404 if no current policy exists', function () {
 test('privacy policy list returns 404 if no current policy exists', function () {
     $this->get(route('privacy-policy.list'))->assertNotFound();
 });
+
+test('admin can publish privacy policy', function() {
+    $user = userWithRole('admin');
+    $this->actingAs($user);
+    $policy = createPrivacyPolicy('Privacy policy 1', 'Change 1');
+
+    $this->patch(route('privacy-policy.publish', $policy))->assertRedirectToRoute('privacy-policy.editAllDrafts');
+});
+
+test('guest cannot publish privacy policy', function() {
+    $policy = createPrivacyPolicy('Privacy policy 1', 'Change 1');
+    $this->patch(route('privacy-policy.publish', $policy))->assertRedirectToRoute('login');
+    $this->assertDatabaseHas($policy, ["is_draft" => true]);
+    $this->assertDatabaseMissing($policy, ["is_draft" => false]);
+});
+
+test('logged in user cannot publish privacy policy', function() {
+    $user = userWithRole('user');
+    $this->actingAs($user);
+    $policy = createPrivacyPolicy('Privacy policy 1', 'Change 1');
+    $this->patch(route('privacy-policy.publish', $policy))->assertRedirectToRoute('home');
+    $this->assertDatabaseHas($policy, ["is_draft" => true]);
+    $this->assertDatabaseMissing($policy, ["is_draft" => false]);
+});
