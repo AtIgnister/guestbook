@@ -143,7 +143,7 @@ Route::get('/entries/{guestbook}/feed', [FeedController::class, 'show'])
 
 // <!-- IP Ban Routes --!>
 Route::middleware(['UserBanCheck'])->group(function () {
-    Route::get('/ip/ban/{entry_ip}', [IpBanController::class, 'create'])
+    Route::get('/ip/ban/{guestbookEntry}', [IpBanController::class, 'create'])
         ->middleware('auth', 'BanCheck')
         ->name('ipBans.create');
 

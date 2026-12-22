@@ -28,6 +28,11 @@ test('non admin can create a local ip ban', function () {
     ]);
 
     $this->actingAs($user)
+        ->get(route('ipBans.create', $entry))
+        ->assertOk()
+        ->assertViewIs('ipBans.create');
+
+    $this->actingAs($user)
         ->post(route('ipBans.store', $entry))
         ->assertRedirect(route('entries.editAll'));
 
@@ -55,6 +60,57 @@ test('admin can create a global ip ban', function () {
         'guestbook_id' => null,
         'is_global' => true,
     ]);
+});
+
+test('admin can view ip ban creation form', function() {
+    $admin = userWithRole('admin');
+    $this->actingAs($admin);
+
+    $entry = GuestbookEntries::factory()->create();
+
+    GuestbookEntryIp::factory()->create([
+        'guestbook_entries_id' => $entry->id,
+    ]);
+
+    $this->get(route('ipBans.create', $entry))
+        ->assertOk()
+        ->assertViewIs('ipBans.create');
+});
+
+test('user cannot view ip ban creation form for foreign guestbook', function() {
+    $user = userWithRole("user");
+    $this->actingAs($user);
+    
+    $entry = GuestbookEntries::factory()->create();
+
+    GuestbookEntryIp::factory()->create([
+        'guestbook_entries_id' => $entry->id,
+    ]);
+
+    $this->get(route('ipBans.create', $entry))->assertForbidden();
+});
+
+
+test('regular user can view ip ban creation form', function() {
+    $user = userWithRole("user");
+    $this->actingAs($user);
+
+    $guestbook = createGuestbook($user);
+    $entry = autoCreateGuestbookEntry($guestbook);
+
+    $this->get(route('ipBans.create', $entry))        
+        ->assertOk()
+        ->assertViewIs('ipBans.create');
+});
+
+test('guest cannot view ip ban creation form', function() {
+    $entry = GuestbookEntries::factory()->create();
+
+    GuestbookEntryIp::factory()->create([
+        'guestbook_entries_id' => $entry->id,
+    ]);
+
+    $this->get(route('ipBans.create', $entry->ip))->assertRedirectToRoute("login");
 });
 
 test('user without permission cannot delete an ip ban', function () {

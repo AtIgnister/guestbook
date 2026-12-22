@@ -93,7 +93,7 @@
                                     @php($ipBan = $entry->getIpBan())
 
                                     @if (!$ipBan)
-                                        <a href="{{ route('ipBans.create', ['entry_ip' => $entry->ip]) }}">
+                                        <a href="{{ route('ipBans.create', ['guestbookEntry' => $entry]) }}">
                                             Ban IP
                                         </a>
                                     @else

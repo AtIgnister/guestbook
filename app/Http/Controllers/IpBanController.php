@@ -13,8 +13,14 @@ class IpBanController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create(Request $request, GuestbookEntryIp $entryIp)
+    public function create(Request $request, GuestbookEntries $guestbookEntry)
     {
+        if ($request->user()->cannot('update', $guestbookEntry->guestbook) && !$request->user()->hasRole('admin')) {
+            abort(403);
+        }
+
+        $entryIp = $guestbookEntry->ip;
+
         return view('ipBans.create', [
             'entryIp' => $entryIp,
         ]);
@@ -72,6 +78,7 @@ class IpBanController extends Controller
 
         return redirect()->route('entries.editAll')->with('success', 'User banned.');
     }
+
 
     /**
      * Remove the specified resource from storage.
