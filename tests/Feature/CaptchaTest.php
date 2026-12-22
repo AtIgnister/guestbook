@@ -47,4 +47,7 @@ test('user can generate audio captcha', function () {
     $audioData = $audioResponse->json();
     expect($audioData['token'])->toBeString();
     expect($audioData['mp3Link'])->toBeString();
-});
+})->skip(
+    shell_exec('command -v ffmpeg') === null,
+    'FFmpeg is not installed'
+);
