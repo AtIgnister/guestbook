@@ -7,6 +7,12 @@ function createPrivacyPolicy(array $attributes = []): PrivacyPolicy
     return PrivacyPolicy::factory()->create($attributes);
 }
 
+function createPrivacyPolicies(int $amount)
+{
+    return collect()
+        ->times($amount, fn () => createPrivacyPolicy());
+}
+
 function PrivacyPolicy(): Database\Factories\PrivacyPolicyFactory
 {
     return PrivacyPolicy::factory();
@@ -16,6 +22,11 @@ dataset('entry amounts single page', [
     1,
     5,
     10
+]);
+
+dataset('testDraftViews', [
+    ['enableDraftView' => false],
+    ['enableDraftView' => true],
 ]);
 
 test('privacy policy page is displayed', function () {
@@ -34,10 +45,48 @@ test('privacy policy edit page renders for admin', function () {
     $this->actingAs($user)->get(route('privacy-policy.edit', $policy))->assertOk();
 });
 
-test('privacy policy edit all drafts page renders for admin', function () {
-    $user = userWithRole('admin');
-    $this->actingAs($user)->get(route('privacy-policy.editAllDrafts'))->assertOk();
-});
+test('admin can view editAll page for draft privacy policies', function ($amount) {
+    $admin = userWithRole('admin');
+    $this->actingAs($admin);
+
+    createPrivacyPolicies($amount);
+
+    $this->get(route('privacy-policy.editAllDrafts'))
+        ->assertOk();
+})->with('entry amounts single page');
+
+test('admin can view editAll page for published privacy policies', function ($amount) {
+    $admin = userWithRole('admin');
+    $this->actingAs($admin);
+
+    createPrivacyPolicies($amount)
+        ->each(fn ($policy) => $policy->publish()->save());
+
+    $this->get(route('privacy-policy.editAllPublished'))
+        ->assertOk();
+})->with('entry amounts single page');
+
+test('regular user cannot view editAll page for draft privacy policies', function ($amount) {
+    $user = userWithRole('user');
+    $this->actingAs($user);
+
+    createPrivacyPolicies($amount);
+
+    $this->get(route('privacy-policy.editAllDrafts'))
+        ->assertRedirectToRoute('home');
+})->with('entry amounts single page');
+
+test('regular user cannot view editAll page for published privacy policies', function ($amount) {
+    $user = userWithRole('user');
+    $this->actingAs($user);
+
+    createPrivacyPolicies($amount)
+        ->each(fn ($policy) => $policy->publish()->save());
+
+    $this->get(route('privacy-policy.editAllPublished'))
+        ->assertRedirectToRoute('home');
+})->with('entry amounts single page');
+
 
 test('previous privacy policy page is displayed', function () {
     createPrivacyPolicy()->publish();
@@ -83,6 +132,99 @@ test('privacy policy returns 404 if no current policy exists', function () {
 test('privacy policy list returns 404 if no current policy exists', function () {
     $this->get(route('privacy-policy.list'))->assertNotFound();
 });
+
+test('admin can update a draft privacy policy', function () {
+    $admin = userWithRole('admin');
+    $policy = createPrivacyPolicy();
+
+    $this->actingAs($admin)
+        ->put(route('privacy-policy.update', $policy), [
+            'content' => 'Updated privacy policy content',
+            'change_summary' => 'Updated the policy to clarify data processing.',
+        ])
+        ->assertRedirectToRoute('privacy-policy.editAllDrafts')
+        ->assertSessionHas('success', 'Policy draft updated successfully.');
+
+    expect($policy->fresh())
+        ->content->toBe('Updated privacy policy content')
+        ->change_summary->toBe('Updated the policy to clarify data processing.');
+});
+
+test('admin cannot update an already published privacy policy', function () {
+    $admin = userWithRole('admin');
+    $policy = createPrivacyPolicy();
+
+    $policy->publish()->save();
+
+    $originalContent = $policy->content;
+    $originalSummary = $policy->change_summary;
+
+    $this->actingAs($admin)
+        ->put(route('privacy-policy.update', $policy), [
+            'content' => 'Attempted content modification',
+            'change_summary' => 'Attempted summary modification',
+        ])
+        ->assertRedirectToRoute('privacy-policy.editAllDrafts')
+        ->assertSessionHas('failure');
+
+    expect($policy->fresh())
+        ->content->toBe($originalContent)
+        ->change_summary->toBe($originalSummary);
+});
+
+test('regular user cannot update a draft privacy policy', function () {
+    $user = userWithRole('user');
+    $policy = createPrivacyPolicy();
+
+    $originalContent = $policy->content;
+
+    $this->actingAs($user)
+        ->put(route('privacy-policy.update', $policy), [
+            'content' => 'Attempted content modification',
+            'change_summary' => 'Attempted summary modification',
+        ])
+        ->assertRedirectToRoute('home');
+
+    expect($policy->fresh()->content)->toBe($originalContent);
+});
+
+test('privacy policy update requires valid input', function ($data, $field) {
+    $admin = userWithRole('admin');
+    $policy = createPrivacyPolicy();
+
+    $this->actingAs($admin)
+        ->put(route('privacy-policy.update', $policy), $data)
+        ->assertSessionHasErrors($field);
+})->with([
+    'missing content' => [
+        [
+            'content' => '',
+            'change_summary' => 'Valid summary',
+        ],
+        'content',
+    ],
+    'missing change summary' => [
+        [
+            'content' => 'Valid content',
+            'change_summary' => '',
+        ],
+        'change_summary',
+    ],
+    'content exceeds maximum length' => [
+        [
+            'content' => str_repeat('a', 20001),
+            'change_summary' => 'Valid summary',
+        ],
+        'content',
+    ],
+    'change summary exceeds maximum length' => [
+        [
+            'content' => 'Valid content',
+            'change_summary' => str_repeat('a', 2001),
+        ],
+        'change_summary',
+    ],
+]);
 
 test('admin can publish privacy policy', function() {
     $user = userWithRole('admin');
