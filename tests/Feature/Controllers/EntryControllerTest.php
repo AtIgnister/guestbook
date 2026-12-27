@@ -22,12 +22,6 @@ dataset('valid audio captcha answers', [
     'uppercase answer' => ['ABC123'],
 ]);
 
-dataset('entry amounts single page', [
-    1,
-    5,
-    10
-]);
-
 dataset('entry amounts extended', [
     1,
     5,

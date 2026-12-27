@@ -60,7 +60,11 @@ function autoCreateGuestbookEntries(Guestbook $guestbook, int $amount, array $at
     return $entries;
 }
 
-function autoCreateGuestbookEntry(Guestbook $guestbook) {
+function autoCreateGuestbookEntry(Guestbook $guestbook, array $attributes = []) {
+    if($attributes) {
+        return autoCreateGuestbookEntries($guestbook, 1, $attributes)[0];
+    }
+
     return autoCreateGuestbookEntries($guestbook, 1)[0];
 }
 

@@ -65,3 +65,9 @@ function something()
 {
     // ..
 }
+
+dataset('entry amounts single page', [
+    1,
+    5,
+    10
+]);

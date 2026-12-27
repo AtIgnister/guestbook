@@ -18,12 +18,6 @@ function PrivacyPolicy(): Database\Factories\PrivacyPolicyFactory
     return PrivacyPolicy::factory();
 }
 
-dataset('entry amounts single page', [
-    1,
-    5,
-    10
-]);
-
 dataset('testDraftViews', [
     ['enableDraftView' => false],
     ['enableDraftView' => true],
