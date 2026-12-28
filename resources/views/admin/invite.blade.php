@@ -13,7 +13,11 @@
             <label for="role" class="w-12">Role</label>
             <select name="role" id="role" class="flex-1">
             @foreach(Role::all()->pluck('name') as $role)
-                <option value="{{$role}}">{{$role}}</option>
+                @php
+                    $isDefault = $role == "user" ? 'selected="selected"' : ""; // guys this is totally clean code i swear
+                    // its a one-liner that means its totally readable
+                @endphp
+                <option value="{{$role}}" {!! $isDefault !!} >{{$role}}</option>
             @endforeach
             </select>
         </div>
