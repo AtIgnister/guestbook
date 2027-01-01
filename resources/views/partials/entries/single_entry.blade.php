@@ -39,6 +39,15 @@
 
     @auth
         @if (auth()->user()->ownsEntry($entry) && !$is_embed)
+            @if (!$entry->approved)
+                <form action="{{ route('entries.approve', compact('entry')) }}"
+                    onsubmit="return confirm('Are you sure you want to approve this entry?')"
+                    method="post">
+                    @csrf
+                    @method('POST')
+                    <button type="submit" class="text-green-600 mb-2">Approve Entry</button>
+                </form>
+            @endif
             <form action="{{ route('entries.destroy', compact('entry')) }}"
                 onsubmit="return confirm('Are you sure you want to delete this entry? This cannot be undone.')"
                 method="post">
